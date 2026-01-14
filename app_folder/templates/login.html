@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Monitoring Keamanan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Opsional: Konfigurasi kustom untuk Tailwind (jika diperlukan)
+        // tailwind.config = {
+        //   theme: {
+        //     extend: {
+        //       colors: {
+        //         clifford: '#da373d',
+        //       }
+        //     }
+        //   }
+        // }
+    </script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 md:p-10 rounded-xl shadow-2xl w-full max-w-md m-4">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-8">{{ title }}</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% set alert_bg_color = 'bg-blue-100 border-blue-500 text-blue-700' %} {% if category == 'success' %}
+                        {% set alert_bg_color = 'bg-green-100 border-green-500 text-green-700' %}
+                    {% elif category == 'danger' %}
+                        {% set alert_bg_color = 'bg-red-100 border-red-500 text-red-700' %}
+                    {% elif category == 'warning' %}
+                        {% set alert_bg_color = 'bg-yellow-100 border-yellow-500 text-yellow-700' %}
+                    {% endif %}
+                    <div class="border-l-4 {{ alert_bg_color }} p-4 mb-6 rounded-md shadow-sm" role="alert">
+                        <p class="font-semibold">{{ category|capitalize }}</p>
+                        <p>{{ message }}</p>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="" class="space-y-6">
+            {{ form.hidden_tag() }} <div>
+                {{ form.username.label(class="block text-sm font-medium text-gray-700 mb-1") }}
+                {{ form.username(class="mt-1 block w-full px-4 py-3 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm placeholder-gray-400", placeholder="Masukkan username Anda") }}
+                {% if form.username.errors %}
+                    <ul class="mt-2 text-xs text-red-600 space-y-1">
+                        {% for error in form.username.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div>
+                {{ form.password.label(class="block text-sm font-medium text-gray-700 mb-1") }}
+                {{ form.password(class="mt-1 block w-full px-4 py-3 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm placeholder-gray-400", placeholder="Masukkan password") }}
+                {% if form.password.errors %}
+                    <ul class="mt-2 text-xs text-red-600 space-y-1">
+                        {% for error in form.password.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div>
+                {{ form.submit(class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 cursor-pointer") }}
+            </div>
+        </form>
+        
+        </div>
+</body>
+</html>

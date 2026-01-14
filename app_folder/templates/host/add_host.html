@@ -1,0 +1,90 @@
+{# Di dalam file app_folder/templates/host/add_host.html #}
+{% extends "superadmin_dashboard_base.html" %}
+{# Hapus impor macro jika tidak ada field lain yang menggunakannya, atau biarkan jika ada #}
+{# {% from "_form_macros.html" import render_field, render_submit_field %} #}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block header_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-slate-200 max-w-2xl mx-auto">
+    <div class="mb-6 pb-3 border-b border-slate-200">
+        <h2 class="text-xl sm:text-2xl font-semibold text-slate-700">{{ title }}</h2>
+        <p class="text-sm text-slate-500 mt-1">Isi detail host yang akan dimonitor.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('host.add_host') }}" class="space-y-6"> {# Sesuaikan class space jika perlu #}
+        {{ form.hidden_tag() }}
+
+        {# Field untuk form.ip_address (manual) #}
+        <div class="mb-4">
+            {{ form.ip_address.label(class="block text-sm font-medium text-slate-700 mb-1.5") }} {# Label sudah diubah di form.py #}
+        {{ form.ip_address(
+            class="mt-1 block w-full px-4 py-2.5 bg-white border ...",
+            placeholder="Contoh: 192.168.1.10 atau example.com"
+        ) }}
+            {% if form.ip_address.errors %}
+                <ul class="mt-1.5 text-xs text-red-600 space-y-0.5">
+                    {% for error in form.ip_address.errors %}<li><span class="font-medium">(!)</span> {{ error }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        
+        {# Field untuk form.hostname (manual) #}
+        <div class="mb-4">
+            {{ form.hostname.label(class="block text-sm font-medium text-slate-700 mb-1.5") }}
+            {{ form.hostname(
+                class="mt-1 block w-full px-4 py-2.5 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm placeholder-slate-400",
+                placeholder="Contoh: server-web-01 (Opsional)"
+            ) }}
+            {% if form.hostname.errors %}
+                <ul class="mt-1.5 text-xs text-red-600 space-y-0.5">
+                    {% for error in form.hostname.errors %}<li><span class="font-medium">(!)</span> {{ error }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        
+        {# Field untuk form.mac_address (manual) #}
+        <div class="mb-4">
+            {{ form.mac_address.label(class="block text-sm font-medium text-slate-700 mb-1.5") }}
+            {{ form.mac_address(
+                class="mt-1 block w-full px-4 py-2.5 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm placeholder-slate-400 font-mono",
+                placeholder="Contoh: 00:1A:2B:3C:4D:5E (Opsional)",
+                type="text"
+            ) }}
+            {% if form.mac_address.errors %}
+                <ul class="mt-1.5 text-xs text-red-600 space-y-0.5">
+                    {% for error in form.mac_address.errors %}<li><span class="font-medium">(!)</span> {{ error }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        {# FIELD TIPE HOST (MANUAL RENDERING) #}
+        <div class="mb-4">
+            {{ form.tipe.label(class="block text-sm font-medium text-slate-700 mb-1.5") }}
+            {{ form.tipe(
+                class="mt-1 block w-full px-4 py-2.5 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            ) }}
+            {% if form.tipe.errors %}
+                <ul class="mt-1.5 text-xs text-red-600 space-y-0.5">
+                    {% for error in form.tipe.errors %}
+                        <li><span class="font-medium">(!)</span> {{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <p class="mt-1.5 text-xs text-slate-500">Pilih tipe host: Public (dapat diakses dari internet) atau Local (hanya di jaringan internal).</p>
+        </div>
+        
+        <div class="pt-5 flex items-center justify-end gap-3 border-t border-slate-200 mt-8">
+            <a href="{{ url_for('host.list_hosts') }}" 
+               class="px-4 py-2.5 border border-slate-300 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                Batal
+            </a>
+            {# Tombol Submit (manual jika tidak pakai macro) #}
+            {{ form.submit(
+                class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-6 rounded-md shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-150 ease-in-out cursor-pointer"
+            ) }}
+        </div>
+    </form>
+</div>
+{% endblock %}

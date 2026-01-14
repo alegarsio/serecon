@@ -1,0 +1,445 @@
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['POST', 'HEAD', 'OPTIONS', 'GET'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['POST', 'HEAD', 'OPTIONS', 'GET'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['POST', 'OPTIONS']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['POST', 'HEAD', 'OPTIONS', 'GET'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['POST', 'HEAD', 'OPTIONS', 'GET'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['POST', 'HEAD', 'OPTIONS', 'GET'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['HEAD', 'OPTIONS', 'GET']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['OPTIONS', 'HEAD', 'POST', 'GET'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['OPTIONS', 'HEAD', 'POST', 'GET'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['OPTIONS', 'POST']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['OPTIONS', 'HEAD', 'POST', 'GET'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['OPTIONS', 'HEAD', 'POST', 'GET'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['OPTIONS', 'POST']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['OPTIONS', 'HEAD', 'POST', 'GET'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['OPTIONS', 'POST']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['OPTIONS', 'HEAD', 'GET']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['GET', 'POST', 'HEAD', 'OPTIONS'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['GET', 'POST', 'HEAD', 'OPTIONS'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['POST', 'OPTIONS']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['GET', 'POST', 'HEAD', 'OPTIONS'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['GET', 'POST', 'HEAD', 'OPTIONS'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['GET', 'POST', 'HEAD', 'OPTIONS'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['OPTIONS', 'GET', 'POST', 'HEAD'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['OPTIONS', 'GET', 'POST', 'HEAD'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['OPTIONS', 'POST']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['OPTIONS', 'GET', 'POST', 'HEAD'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['OPTIONS', 'GET', 'POST', 'HEAD'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['OPTIONS', 'POST']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['OPTIONS', 'GET', 'POST', 'HEAD'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['OPTIONS', 'POST']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['OPTIONS', 'GET', 'HEAD']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['GET', 'OPTIONS', 'HEAD', 'POST'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['GET', 'OPTIONS', 'HEAD', 'POST'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['OPTIONS', 'POST']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['GET', 'OPTIONS', 'HEAD', 'POST'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['GET', 'OPTIONS', 'HEAD', 'POST'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['OPTIONS', 'POST']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['GET', 'OPTIONS', 'HEAD', 'POST'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['OPTIONS', 'POST']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['POST', 'OPTIONS']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['POST', 'OPTIONS']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['GET', 'POST', 'OPTIONS', 'HEAD'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['GET', 'OPTIONS', 'HEAD']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['POST', 'GET', 'HEAD', 'OPTIONS'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['POST', 'GET', 'HEAD', 'OPTIONS'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['POST', 'OPTIONS']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['POST', 'GET', 'HEAD', 'OPTIONS'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['POST', 'GET', 'HEAD', 'OPTIONS'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['POST', 'GET', 'HEAD', 'OPTIONS'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['GET', 'HEAD', 'OPTIONS']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['HEAD', 'GET', 'OPTIONS', 'POST'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['HEAD', 'GET', 'OPTIONS', 'POST'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['OPTIONS', 'POST']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['HEAD', 'GET', 'OPTIONS', 'POST'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['HEAD', 'GET', 'OPTIONS', 'POST'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['OPTIONS', 'POST']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['HEAD', 'GET', 'OPTIONS', 'POST'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['OPTIONS', 'POST']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+
+--- Registered Routes (URL Map) ---
+Endpoint: static                                   Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /static/<path:filename>
+Endpoint: auth.login                               Methods: ['HEAD', 'POST', 'GET', 'OPTIONS'] Path: /auth/login
+Endpoint: auth.logout                              Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /auth/logout
+Endpoint: auth.superadmin_dashboard                Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /auth/superadmin/dashboard
+Endpoint: auth.some_other_page_for_viewers         Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /auth/viewerpage
+Endpoint: host.add_host                            Methods: ['HEAD', 'POST', 'GET', 'OPTIONS'] Path: /superadmin/hosts/add
+Endpoint: host.list_hosts                          Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/
+Endpoint: host.scan_host_details                   Methods: ['POST', 'OPTIONS']            Path: /superadmin/hosts/scan_details/<int:host_id>
+Endpoint: host.host_locations_api                  Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/locations
+Endpoint: host.host_status_summary_chart_api       Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/host_status_summary_chart
+Endpoint: host.api_dashboard_open_ports            Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/dashboard/open_ports
+Endpoint: host.api_all_hosts_summary               Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/dashboard/all_hosts_summary
+Endpoint: host.api_host_open_ports_list            Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/host/<int:host_id>/open_ports_list
+Endpoint: host.host_status_log_data_api            Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/hosts/api/host_status_log_data
+Endpoint: group.list_groups                        Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/groups/
+Endpoint: group.create_group                       Methods: ['HEAD', 'POST', 'GET', 'OPTIONS'] Path: /superadmin/groups/create
+Endpoint: group.edit_group                         Methods: ['HEAD', 'POST', 'GET', 'OPTIONS'] Path: /superadmin/groups/<int:group_id>/edit
+Endpoint: group.delete_group                       Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/delete
+Endpoint: group.view_group                         Methods: ['HEAD', 'POST', 'GET', 'OPTIONS'] Path: /superadmin/groups/<int:group_id>
+Endpoint: group.remove_host_from_group             Methods: ['POST', 'OPTIONS']            Path: /superadmin/groups/<int:group_id>/remove_host/<int:host_id>
+Endpoint: scan.scan_dashboard                      Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/scans/
+Endpoint: scan.api_all_hosts_port_status_summary   Methods: ['HEAD', 'GET', 'OPTIONS']     Path: /superadmin/scans/api/all_hosts_port_status_summary
+-----------------------------------
+
+ * Serving Flask app 'app_folder'
+ * Debug mode: on
+Address already in use
+Port 5000 is in use by another program. Either identify and stop that program, or start the server with a different port.
+On macOS, try disabling the 'AirPlay Receiver' service from System Preferences -> General -> AirDrop & Handoff.
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory
+/bin/sh: /usr/local/bin/flask: No such file or directory

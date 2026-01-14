@@ -1,0 +1,73 @@
+{% extends "superadmin_dashboard_base.html" %}
+{# Tidak perlu impor macro lagi: {% from "_form_macros.html" import ... %} #}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block header_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-slate-200 max-w-2xl mx-auto">
+    <div class="mb-6 pb-3 border-b border-slate-200">
+        <h2 class="text-xl sm:text-2xl font-semibold text-slate-700">{{ title }}</h2>
+        <p class="text-sm text-slate-500 mt-1">
+            {% if group %}
+                Perbarui detail untuk grup '{{ group.name }}'.
+            {% else %}
+                Buat grup baru untuk mengorganisir host Anda.
+            {% endif %}
+        </p>
+    </div>
+
+    <form method="POST" action="{{ form_action }}" class="space-y-6"> {# space-y-6 karena kita akan atur margin per field secara manual #}
+        {{ form.hidden_tag() }} {# Untuk CSRF token dan field tersembunyi lainnya #}
+
+        {# Field untuk form.name #}
+        <div class="mb-4">
+            {% if form.name.label %}
+                {{ form.name.label(class="block text-sm font-medium text-slate-700 mb-1.5") }}
+            {% endif %}
+            {{ form.name(
+                class="mt-1 block w-full px-4 py-2.5 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm placeholder-slate-400",
+                placeholder="Contoh: Server Web Produksi"
+            ) }}
+            {% if form.name.errors %}
+                <ul class="mt-1.5 text-xs text-red-600 space-y-0.5">
+                    {% for error in form.name.errors %}
+                        <li><span class="font-medium">(!)</span> {{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        {# Field untuk form.description #}
+        <div class="mb-4">
+            {% if form.description.label %}
+                {{ form.description.label(class="block text-sm font-medium text-slate-700 mb-1.5") }}
+            {% endif %}
+            {{ form.description(
+                class="mt-1 block w-full px-4 py-2.5 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm placeholder-slate-400",
+                placeholder="Deskripsi singkat fungsi atau lokasi grup ini (opsional)",
+                rows="4"
+            ) }}
+            {% if form.description.errors %}
+                <ul class="mt-1.5 text-xs text-red-600 space-y-0.5">
+                    {% for error in form.description.errors %}
+                        <li><span class="font-medium">(!)</span> {{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <p class="mt-1.5 text-xs text-slate-500">Maksimal 500 karakter.</p> {# Contoh help text manual #}
+        </div>
+        
+        <div class="pt-5 flex items-center justify-end gap-3 border-t border-slate-200 mt-8">
+            <a href="{{ url_for('group.list_groups') if not group else url_for('group.view_group', group_id=group.group_id) }}" 
+               class="px-4 py-2.5 border border-slate-300 rounded-md text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                Batal
+            </a>
+            {# Tombol Submit #}
+            {{ form.submit(
+                class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-6 rounded-md shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-150 ease-in-out cursor-pointer"
+            ) }}
+        </div>
+    </form>
+</div>
+{% endblock %}

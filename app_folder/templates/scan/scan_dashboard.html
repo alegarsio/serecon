@@ -1,0 +1,90 @@
+{% extends "superadmin_dashboard_base.html" %}
+
+{% block page_title %}{{ title|default("Ringkasan Port Host") }}{% endblock %}
+{% block header_title %}{{ title|default("Status Perangkat & Port (Grid View)") }}{% endblock %}
+
+{% block content %}
+    <div class="mb-6 pb-4 border-b border-slate-200">
+        <h2 class="text-2xl font-semibold text-slate-800">Status Perangkat & Ringkasan Port</h2>
+        <p class="text-sm text-slate-500 mt-1">Menampilkan status perangkat dan jumlah port terbuka/tertutup berdasarkan pemindaian Nmap terakhir.</p>
+    </div>
+
+    
+{# Div untuk menampilkan pesan error global jika ada dari operasi lain #}
+<div id="scanDashboardSimpleErrorMessage" class="mb-4 text-sm"></div> 
+
+{# Kontainer untuk Grid Kartu dengan tema mirip Observium #}
+{% if hosts_summary_data %}
+    <div class="bg-[#f3f6fa] rounded shadow-sm border border-[#dce3eb] overflow-hidden">
+        
+        {% for summary in hosts_summary_data %}
+        <div class="flex flex-col sm:flex-row items-center sm:items-stretch gap-4 px-4 py-3 border-b border-[#e8eef4] last:border-b-0 hover:bg-[#ebf1f7] transition">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center 
+                    {% if summary.host_status == 'up' %}bg-[#00ab5e]{% elif summary.host_status == 'down' %}bg-[#d42a34]{% elif summary.host_status == 'error' %}bg-[#f8a800]{% else %}bg-[#9aa7b4]{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="font-semibold text-[#0e466b] truncate" title="{{ summary.ip_address }}">
+                        {{ summary.ip_address }}
+                    </div>
+                    <div class="text-xs text-[#6b7f95] truncate" title="{{ summary.hostname }}">
+                        {{ summary.hostname }}
+                    </div>
+                    <div class="flex items-center gap-2 mt-1 text-xs">
+                        {% if summary.host_status == 'up' %}
+                            <span class="inline-block h-2 w-2 rounded-full bg-[#00ab5e]"></span>
+                            <span class="text-[#00ab5e] font-medium">UP</span>
+                        {% elif summary.host_status == 'down' %}
+                            <span class="inline-block h-2 w-2 rounded-full bg-[#d42a34]"></span>
+                            <span class="text-[#d42a34] font-medium">DOWN</span>
+                        {% elif summary.host_status == 'error' %}
+                            <span class="inline-block h-2 w-2 rounded-full bg-[#f8a800]"></span>
+                            <span class="text-[#f8a800] font-medium">ERROR</span>
+                        {% else %}
+                            <span class="inline-block h-2 w-2 rounded-full bg-[#9aa7b4]"></span>
+                            <span class="text-[#9aa7b4] font-medium">UNKNOWN</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-row gap-6 items-center justify-center sm:justify-end">
+                <div class="flex flex-col items-center">
+                    <span class="text-xs text-[#6b7f95]">OPEN</span>
+                    <span class="font-bold text-[#00ab5e] text-lg">{{ summary.open_ports_count }}</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-xs text-[#6b7f95]">CLOSED</span>
+                    <span class="font-bold text-[#d42a34] text-lg">{{ summary.closed_ports_count }}</span>
+                </div>
+            </div>
+            <div class="flex items-center justify-end min-w-[90px]">
+                <a href="{{ url_for('host.scan_detail_page', host_id=summary.host_id) }}"
+                   class="bg-[#1a6b9f] hover:bg-[#0e466b] text-white text-xs font-medium py-1 px-3 rounded transition"
+                   title="Lihat Detail untuk {{ summary.ip_address }}">
+                    Details
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-8 px-6 text-[#6b7f95] italic bg-[#f3f6fa] rounded border border-[#dce3eb]">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-2 text-[#9aa7b4]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <p>Tidak ada data perangkat untuk ditampilkan.</p>
+    </div>
+{% endif %}
+{# Div untuk menyimpan URL API yang MUNGKIN dibutuhkan oleh fitur lain (jika ada di masa depan) #}
+{# Untuk tampilan grid ini, tidak ada URL API yang perlu disimpan di sini karena data dirender server-side #}
+{# <div id="scan-dashboard-api-info" style="display: none;"></div> #}
+{% endblock %}
+
+{% block page_scripts %}
+{# Panggil file JavaScript eksternal. File ini bisa kosong atau berisi JS untuk fitur lain di halaman ini. #}
+{# Untuk tampilan grid ini, tidak ada JavaScript spesifik yang diperlukan untuk merender data utama. #}
+<script type="text/javascript" src="{{ url_for('static', filename='js/scan_dashboard_main.js') }}"></script>
+{% endblock page_scripts %}

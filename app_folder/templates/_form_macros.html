@@ -1,0 +1,64 @@
+{# File: app_folder/templates/_form_macros.html #}
+
+{% macro render_field(field, label_visible=true, placeholder=None, extra_class='', input_type=None, help_text=None) %}
+    <div class="mb-4"> {# Jarak antar field form #}
+        {% if label_visible and field.label %}
+            {{ field.label(class="block text-sm font-medium text-slate-700 mb-1.5") }}
+        {% endif %}
+
+        {% set default_field_class = "mt-1 block w-full px-4 py-2.5 bg-white border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm placeholder-slate-400" %}
+
+        {# Gabungkan kelas default dengan kelas tambahan dari argumen makro #}
+        {% set final_field_class = default_field_class + " " + extra_class if extra_class else default_field_class %}
+
+        {# Mengumpulkan atribut tambahan dari kwargs #}
+        {# (kwargs not supported in Jinja2 macros, so this is removed) #}
+
+        {# Tentukan placeholder dengan aman #}
+        {% set ph = placeholder %}
+        {% if ph is none and field.label and field.label.text %}
+            {% set ph = field.label.text %}
+        {% endif %}
+
+        {# Render field dengan tipe yang ditentukan atau default dari WTForms #}
+        {% if input_type %}
+            {{ field(class_=final_field_class, placeholder=ph, type=input_type) | safe }}
+        {% else %}
+            {{ field(class_=final_field_class, placeholder=ph) | safe }}
+        {% endif %}
+
+        {# Tampilkan pesan error validasi jika ada #}
+        {% if field.errors %}
+            <ul class="mt-1.5 text-xs text-red-600 space-y-0.5">
+                {% for error in field.errors %}
+                    <li><span class="font-medium">(!)</span> {{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {# Tampilkan teks bantuan/deskripsi field jika ada #}
+        {% set desc = help_text or field.description %}
+        {% if desc %}
+            <p class="mt-1.5 text-xs text-slate-500">{{ desc }}</p>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% macro render_submit_field(field, text=None, extra_class='', **kwargs) %}
+    {% set button_text = text %}
+    {% if button_text is none and field.label and field.label.text %}
+{% macro render_submit_field(field, text=None, extra_class='') %}
+    {% elif button_text is none %}
+        {% set button_text = "Submit" %}
+    {% endif %}
+
+    {% set default_submit_class = "bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-6 rounded-md shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-150 ease-in-out cursor-pointer" %}
+    {% set final_submit_class = default_submit_class + " " + extra_class if extra_class else default_submit_class %}
+
+    {% set extra_attrs = '' %}
+    {% for key, value in kwargs.items() %}
+        {% set extra_attrs = extra_attrs + ' ' + key + '="' + value + '"' %}
+    {% endfor %}
+
+    {{ field(value=button_text, class_=final_submit_class) | safe }}
+{% endmacro %}

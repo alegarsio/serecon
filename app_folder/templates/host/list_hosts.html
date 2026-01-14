@@ -1,0 +1,161 @@
+{% extends "superadmin_dashboard_base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block header_title %}{{ title }}{% endblock %}
+
+{% block content %}
+{# Kontainer utama untuk bagian daftar host, ini masih diperlukan untuk padding dan shadow keseluruhan #}
+<div class="bg-white p-4 sm:p-6 rounded-xl shadow-lg min-h-screen">
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-5 gap-4">
+        <h2 class="text-xl sm:text-2xl font-semibold text-slate-700">Manajemen Host Jaringan</h2>
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+            <div class="relative flex-grow sm:flex-grow-0">
+                <input type="text" placeholder="Cari IP atau hostname..." 
+                       class="px-3 py-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow text-sm w-full placeholder-slate-400"
+                       disabled>
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                    <svg class="h-4 w-4 text-slate-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+            </div>
+            <a href="{{ url_for('host.add_host') }}" 
+               class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-md shadow hover:shadow-md transition-all duration-150 ease-in-out flex items-center text-sm whitespace-nowrap w-full sm:w-auto justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                </svg>
+                Tambah Host
+            </a>
+        </div>
+    </div>
+    <div class="overflow-x-auto rounded-lg h-[calc(100vh-12rem)]">
+        <table class="min-w-full">
+            <thead class="bg-gray-800">
+                <tr>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                        Status
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                        Alamat IP
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                        Hostname
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                        OS Terdeteksi
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                        Alamat MAC
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                        Scan Terakhir
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">
+                        Aksi
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% if hosts_pagination.items %}
+                    {% for host in hosts_pagination.items %}
+                    <tr class="hover:bg-gray-50 transition-colors duration-150">
+                        <td class="px-4 py-3 whitespace-nowrap text-center">
+                            <span class="h-3 w-3 rounded-full inline-block
+                                {% if host.status == 'up' %} bg-green-500 ring-2 ring-green-300
+                                {% elif host.status == 'down' %} bg-red-500 ring-2 ring-red-300
+                                {% elif host.status == 'error' %} bg-yellow-500 ring-2 ring-yellow-300
+                                {% else %} bg-gray-400 ring-2 ring-gray-300 {% endif %}"
+                                title="{{ host.status|capitalize if host.status else 'Unknown' }}">
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <div class="text-sm font-mono font-medium text-gray-900">{{ host.ip_address }}</div>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <div class="text-sm text-gray-700">{{ host.hostname or '--' }}</div>
+                        </td>
+                        <td class="px-4 py-3 whitespace-normal">
+                            <div class="text-sm text-gray-600">{{ host.operating_system or 'Belum Diketahui' }}</div>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <div class="text-sm font-mono text-gray-600">{{ host.mac_address or '--' }}</div>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
+                            {{ host.last_scanned_at.strftime('%d %b %y, %H:%M') if host.last_scanned_at else 'Belum Pernah' }}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-center">
+                            <div class="flex items-center justify-center space-x-2">
+                                <form action="{{ url_for('host.scan_host_details', host_id=host.host_id) }}" method="POST" class="inline-block">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                    <button type="submit" class="text-blue-600 hover:text-blue-800 p-1.5 rounded hover:bg-blue-100" title="Scan Detail Host">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"></svg>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                                        </svg>
+                                    </button>
+                                </form>
+                                <a href="#" class="text-gray-600 hover:text-blue-600 p-1.5 rounded hover:bg-blue-100" title="Edit Host">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"></svg>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                    </svg>
+                                </a>
+                                <a href="#" class="text-gray-600 hover:text-red-600 p-1.5 rounded hover:bg-red-100" title="Hapus Host">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"></svg>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="px-4 py-8 text-center">
+                            <div class="flex flex-col items-center justify-center text-gray-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"></svg>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h.008v.008H8.25v-.008zm0 3h.008v.008H8.25v-.008zm0 3h.008v.008H8.25v-.008zm0 3h.008v.008H8.25v-.008zM12 12h.008v.008H12v-.008zm0 3h.008v.008H12v-.008zm0 3h.008v.008H12v-.008zm0 3h.008v.008H12v-.008zM5.25 9.375h3.375a3.375 3.375 0 013.375 3.375v1.5a1.125 1.125 0 001.125 1.125h1.5A3.375 3.375 0 0118 18.375v2.625m-12.75-9.375A3.375 3.375 0 001.5 12.75v6.75a3.375 3.375 0 003.375 3.375h9.375a3.375 3.375 0 003.375-3.375v-6.75A3.375 3.375 0 0014.625 9.375h-9.375z" />
+                                </svg>
+                                <p class="text-lg font-semibold mb-1">Tidak Ada Host Ditemukan</p>
+                                <p class="text-sm">Mulai dengan <a href="{{ url_for('host.add_host') }}" class="text-blue-600 hover:text-blue-800 font-medium hover:underline">menambahkan host baru</a>.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if hosts_pagination and hosts_pagination.pages > 1 %}
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-between text-sm">
+        <div class="text-slate-600 mb-2 sm:mb-0">
+            Menampilkan <span class="font-semibold">{{ hosts_pagination.items|length }}</span> dari <span class="font-semibold">{{ hosts_pagination.total }}</span> total host
+        </div>
+        <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+            <a href="{{ url_for('host.list_hosts', page=hosts_pagination.prev_num if hosts_pagination.has_prev else '#') }}"
+               class="relative inline-flex items-center px-3 py-2 rounded-l-md border border-slate-300 bg-white font-medium text-slate-500 hover:bg-slate-50 transition-colors
+                      {% if not hosts_pagination.has_prev %} opacity-60 cursor-not-allowed {% endif %}">
+                <span class="sr-only">Previous</span>
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+            </a>
+            {% for page_num in hosts_pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+                {% if page_num %}
+                    <a href="{{ url_for('host.list_hosts', page=page_num) }}"
+                       aria-current="{{ 'page' if page_num == hosts_pagination.page else 'false' }}"
+                       class="relative inline-flex items-center px-4 py-2 border-y border-r border-slate-300 bg-white font-medium transition-colors
+                              {% if page_num == hosts_pagination.page %} z-10 bg-indigo-50 border-indigo-500 text-indigo-600 {% else %} text-slate-600 hover:bg-slate-50 {% endif %}">
+                        {{ page_num }}
+                    </a>
+                {% elif loop.index != 2 and loop.index != hosts_pagination.pages %}
+                     <span class="relative inline-flex items-center px-4 py-2 border-y border-r border-slate-300 bg-white font-medium text-slate-400">...</span>
+                {% endif %}
+            {% endfor %}
+            <a href="{{ url_for('host.list_hosts', page=hosts_pagination.next_num if hosts_pagination.has_next else '#') }}"
+               class="relative inline-flex items-center px-3 py-2 rounded-r-md border border-slate-300 bg-white font-medium text-slate-500 hover:bg-slate-50 transition-colors
+                      {% if not hosts_pagination.has_next %} opacity-60 cursor-not-allowed {% endif %}">
+                <span class="sr-only">Next</span>
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+            </a>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

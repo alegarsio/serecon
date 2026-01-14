@@ -1,0 +1,865 @@
+{% extends "superadmin_dashboard_base.html" %}
+
+{% block page_title %}{{ title }}{% endblock %}
+{% block header_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+<script src="https://cdn.jsdelivr.net/npm/date-fns"></script>
+<div class="bg-white p-6 rounded-xl shadow-lg">
+    {# Informasi Host Dasar #}
+    <div class="mb-6 pb-4 border-b border-slate-200">
+        <div class="flex flex-col sm:flex-row justify-between items-start">
+            <div>
+                <h2 class="text-2xl font-semibold text-slate-800" id="detailHostName">{{ host.hostname or host.ip_address }}</h2>
+                <p class="text-sm text-slate-500" id="detailHostIp">{{ host.ip_address }}</p>
+            </div>
+            <a href="{{ url_for('host.list_hosts') }}" class="mt-2 sm:mt-0 text-sm text-indigo-600 hover:text-indigo-800 hover:underline">&larr; Kembali ke Daftar Host</a>
+        </div>
+    </div>
+
+    <div id="scanDetailPageGlobalStatus" class="mb-4 text-sm"></div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="md:col-span-1 bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <div class="flex justify-between items-center mb-3">
+                <h4 class="text-md font-semibold text-slate-700">Informasi & Status</h4>
+                <button id="refreshHostLatencyBtnDetail" 
+                        data-host-id="{{ host.host_id }}"
+                        title="Refresh Status & Latency Saat Ini"
+                        class="p-1.5 text-sky-600 hover:text-sky-800 hover:bg-sky-100 rounded-md transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 00-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-2 text-xs">
+                <p><strong>Hostname:</strong> <span id="infoHostnameDetail">{{ host.hostname or 'N/A' }}</span></p>
+                <p><strong>IP Address:</strong> <span id="infoIpAddressDetail" class="font-mono">{{ host.ip_address }}</span></p>
+                <p><strong>Status (Ping Saat Ini):</strong> 
+                    <span id="infoHostPingStatus" class="font-semibold 
+                        {% if current_latency_info.status == 'up' %}text-green-600
+                        {% elif current_latency_info.status == 'down' %}text-red-600
+                        {% elif current_latency_info.status and current_latency_info.status.startswith('error') %}text-amber-600
+                        {% else %}text-slate-500{% endif %}">
+                        {{ current_latency_info.status|capitalize if current_latency_info.status else 'Unknown' }}
+                    </span>
+                </p>
+                <div id="pingLatencyResultDisplay" class="mt-1 pt-1 border-t border-slate-300 text-xs">
+                    {% if current_latency_info %}
+                        <p><strong>Avg. Latency (Ping Saat Ini):</strong> 
+                            <span class="font-semibold 
+                                {% if current_latency_info.avg_latency_ms != none and current_latency_info.avg_latency_ms > 150 %}text-amber-600
+                                {% elif current_latency_info.avg_latency_ms != none %}text-green-600
+                                {% else %}text-slate-500{% endif %}">
+                                {{ (current_latency_info.avg_latency_ms ~ ' ms') if current_latency_info.avg_latency_ms != none else ('N/A' if current_latency_info.status == 'up' else '-') }}
+                            </span>
+                        </p>
+                        <p class="text-xs text-slate-500 mt-1"><em>{{ current_latency_info.message }}</em></p>
+                    {% else %}
+                         <p class="text-slate-500 italic">Data latency (ping) tidak tersedia saat halaman dimuat.</p>
+                    {% endif %}
+                </div>
+                {# Sparkline chart atau chart besar untuk riwayat latency DIHAPUS dari widget ini #}
+            </div>
+        </div>
+
+        <div class="md:col-span-2 bg-white p-4 rounded-lg border border-slate-200 shadow-sm">
+            <h4 class="text-md font-semibold text-slate-700 mb-3">Status Port Terakhir (dari Database Nmap Scan)</h4>
+            {% if known_ports_from_db %}
+                <div class="max-h-80 overflow-y-auto pr-2 text-xs">
+                    <ul class="space-y-1.5">
+                        {% for port_entry in known_ports_from_db %}
+                            <li class="p-2 bg-slate-50 rounded-md border border-slate-200 flex flex-col sm:flex-row sm:justify-between sm:items-center hover:bg-slate-100">
+                                <div class="mb-1 sm:mb-0">
+                                    <span class="font-semibold text-slate-800">{{ port_entry.port_number }}/{{ port_entry.protocol|upper }}</span>
+                                    <span class="text-slate-600 ml-2">- {{ port_entry.service_name or 'unknown' }}</span>
+                                    {% if port_entry.service_version %}<span class="text-slate-500 text-xs italic ml-1">({{ port_entry.service_version }})</span>{% endif %}
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    {% set port_status_class = 'bg-slate-200 text-slate-700' %}
+                                    {% if port_entry.state == 'open' %}{% set port_status_class = 'bg-green-100 text-green-800' %}{% endif %}
+                                    {% if port_entry.state == 'closed' %}{% set port_status_class = 'bg-red-100 text-red-700' %}{% endif %}
+                                    {% if port_entry.state == 'filtered' %}{% set port_status_class = 'bg-yellow-100 text-yellow-800' %}{% endif %}
+                                    <span class="px-2 py-0.5 inline-flex text-xs leading-4 font-semibold rounded-full {{ port_status_class }} border {{ port_status_class.replace('bg-', 'border-').replace('text-', 'border-') if 'bg-' in port_status_class else 'border-slate-300' }}">{{ port_entry.state|capitalize }}</span>
+                                   
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% else %}
+                <p class="text-slate-500 italic text-center py-4">Tidak ada data port (open/closed/filtered) yang tercatat.</p>
+            {% endif %}
+             <p class="text-xs text-slate-500 mt-3 italic">Data ini berdasarkan hasil Nmap terakhir yang tersimpan.</p>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <!-- Visualisasi Riwayat Latency -->
+        <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-lg border border-slate-200">
+            <h3 class="text-lg font-semibold text-slate-700 mb-3 border-b pb-2">Visualisasi Riwayat Latency (Data dari Log)</h3>
+            <div class="w-full h-72 sm:h-80 md:h-96 relative"> 
+                <canvas id="fullLatencyHistoryChartCanvas"></canvas>
+                <p id="fullLatencyHistoryChartMessage" class="absolute inset-0 flex items-center justify-center text-slate-400 italic text-sm">Memuat chart riwayat latency...</p>
+            </div>
+            <p class="text-xs text-slate-500 mt-3 italic text-center">
+                Grafik ini menampilkan riwayat latency rata-rata perangkat berdasarkan data yang tersimpan di `HostLatencyLog`.
+            </p>
+        </div>
+
+        <!-- Timeline Aktivitas Port -->
+        <div class="bg-white p-5 rounded-xl shadow-lg border border-slate-200">
+            <h3 class="text-lg font-semibold text-slate-700 mb-3 border-b pb-2">Timeline Aktivitas Port Berisiko Tinggi</h3>
+            <div class="w-full h-72 sm:h-80 relative"> 
+                <canvas id="riskyPortTimelineChartCanvas"></canvas>
+                <p id="riskyPortTimelineChartMessage" class="absolute inset-0 flex items-center justify-center text-slate-400 italic text-sm">Memuat timeline...</p>
+            </div>
+            <p class="text-xs text-slate-500 mt-3 italic text-center">
+                Menampilkan kapan port berisiko tinggi pertama kali terdeteksi terbuka.
+            </p>
+        </div>
+
+        <!-- Profil Keamanan Host -->
+        <div class="bg-white p-5 rounded-xl shadow-lg border border-slate-200">
+            <h3 class="text-lg font-semibold text-slate-700 mb-3 border-b pb-2">Profil Keamanan Host (Radar)</h3>
+            <div class="w-full h-72 sm:h-80 relative">
+                <canvas id="securityProfileRadarChartCanvas"></canvas>
+                <p id="securityProfileRadarChartMessage" class="absolute inset-0 flex items-center justify-center text-slate-400 italic text-sm">Memuat profil keamanan...</p>
+            </div>
+            <p class="text-xs text-slate-500 mt-3 italic text-center">
+                Menampilkan ringkasan beberapa metrik keamanan. Semakin luas area, umumnya semakin baik.
+            </p>
+        </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-xl shadow-lg border border-slate-200 mt-6">
+        <h3 class="text-lg font-semibold text-slate-700 mb-3 border-b pb-2">Log Riwayat Latency Perangkat</h3>
+        <div id="latencyHistoryLogDisplay" class="max-h-80 overflow-y-auto text-xs font-mono pr-2 space-y-1">
+            {% if latency_history_logs %}
+                {% for log_entry in latency_history_logs %} {# Menggunakan variabel dari controller #}
+                    <p class="py-1 px-1.5 border-b border-slate-100 last:border-b-0 hover:bg-slate-50/50 rounded-sm">
+                        <span class="text-slate-500">[{{ log_entry.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}]</span> - 
+                        Status: 
+                        <span class="font-semibold 
+                            {% if log_entry.status == 'up' %}text-green-600
+                            {% elif log_entry.status == 'down' %}text-red-600
+                            {% elif log_entry.status.startswith('error') %}text-amber-600
+                            {% else %}text-slate-600{% endif %}">
+                            {{ log_entry.status|upper }}
+                        </span>
+                        {% if log_entry.avg_latency_ms is not none %}
+                            , Latency: <span class="font-semibold 
+                                {% if log_entry.avg_latency_ms > 150 %}text-amber-600
+                                {% elif log_entry.avg_latency_ms >= 0 %}text-green-600 
+                                {% endif %}">
+                                {{ "%.2f"|format(log_entry.avg_latency_ms) }} ms
+                            </span>
+                        {% elif log_entry.status == 'up' %}
+                            , Latency: <span class="text-slate-500">N/A</span>
+                        {% endif %}
+                    </p>
+                {% endfor %}
+            {% else %}
+                <p class="text-slate-500 italic text-center py-4">Tidak ada data riwayat latency untuk ditampilkan.</p>
+            {% endif %}
+        </div>
+        <p class="text-xs text-slate-500 mt-3 italic text-center">
+            Menampilkan {{ latency_history_logs|length if latency_history_logs else '0' }} entri log latency terakhir. Data diperbarui oleh proses di backend.
+        </p>
+    </div>
+    
+    <div class="mt-4 max-h-72 overflow-y-auto pr-2 space-y-3 text-xs">
+            {% set open_ports_for_display = [] %}
+            {% if known_ports_from_db %}
+                {% for p_data in known_ports_from_db %}
+                    {% if p_data.state == 'open' %}
+                        {% set _ = open_ports_for_display.append(p_data) %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            {% if open_ports_for_display %}
+                {% for port_data in open_ports_for_display %}
+                    {% set rule_based_risk_detail = port_data.risk_info %}
+                    {% set ml_predicted_risk_label = port_data.ml_predicted_risk %}
+                    
+                    {% set border_color_class = 'border-slate-200' %}
+                    {% if ml_predicted_risk_label == 'Tinggi' or (rule_based_risk_detail and rule_based_risk_detail.risk_level == 'Tinggi') %}
+                        {% set border_color_class = 'border-red-400 bg-red-50/30' %}
+                    {% elif ml_predicted_risk_label == 'Medium' or (rule_based_risk_detail and rule_based_risk_detail.risk_level == 'Medium') %}
+                        {% set border_color_class = 'border-amber-400 bg-amber-50/30' %}
+                    {% elif ml_predicted_risk_label == 'Rendah' or (rule_based_risk_detail and rule_based_risk_detail.risk_level == 'Rendah') %}
+                        {% set border_color_class = 'border-green-400 bg-green-50/30' %}
+                    {% endif %}
+
+                    <div class="p-3 bg-slate-50 rounded-md border {{ border_color_class }} hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <strong class="text-sm text-slate-800">
+                                Port {{ port_data.port_number }}/{{ port_data.protocol|upper }} 
+                                ({{ rule_based_risk_detail.service_name_common if rule_based_risk_detail and rule_based_risk_detail.service_name_common else port_data.service_name or 'unknown' }})
+                            </strong>
+                        </div>
+                        
+                        <div class="mb-1">
+                            <span class="font-medium text-slate-600">Risiko (Aturan):</span> 
+                            <span class="font-semibold 
+                                {% if rule_based_risk_detail and rule_based_risk_detail.risk_level == 'Tinggi' %}text-red-700
+                                {% elif rule_based_risk_detail and rule_based_risk_detail.risk_level == 'Medium' %}text-amber-700
+                                {% elif rule_based_risk_detail and rule_based_risk_detail.risk_level == 'Rendah' %}text-green-700
+                                {% else %}text-slate-500{% endif %}">
+                                {{ rule_based_risk_detail.risk_level if rule_based_risk_detail else 'Tidak Terdefinisi' }}
+                            </span>
+                            {% if rule_based_risk_detail %}
+                                <p class="text-slate-600 text-xs mt-0.5">{{ rule_based_risk_detail.description }}</p>
+                                {% if rule_based_risk_detail.recommendation %}
+                                    <p class="text-sky-700 text-xs mt-0.5"><em>Rekomendasi: {{ rule_based_risk_detail.recommendation }}</em></p>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-slate-500 text-xs mt-0.5 italic">Tidak ada definisi risiko spesifik dari aturan.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-1.5 pt-1.5 border-t border-slate-200">
+                            <span class="font-medium text-slate-600">Prediksi Risiko (ML):</span>
+                            {% if ml_predicted_risk_label and ml_predicted_risk_label not in ["Error Prediksi", "Model Tidak Tersedia"] %}
+                                <span class="font-semibold 
+                                    {% if ml_predicted_risk_label == 'Tinggi' %}text-red-700
+                                    {% elif ml_predicted_risk_label == 'Medium' %}text-amber-700
+                                    {% elif ml_predicted_risk_label == 'Rendah' %}text-green-700
+                                    {% elif ml_predicted_risk_label == 'Informasional' %}text-blue-600
+                                    {% else %}text-purple-600{% endif %}">
+                                    {{ ml_predicted_risk_label }}
+                                </span>
+                            {% elif ml_predicted_risk_label %}
+                                <span class="font-semibold text-slate-500 italic">{{ ml_predicted_risk_label }}</span>
+                            {% else %}
+                                <span class="font-semibold text-slate-500 italic">N/A</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                 <p class="text-slate-500 italic text-center py-2">Tidak ada port terbuka untuk analisis risiko.</p>
+            {% endif %}
+            
+        </div>
+
+    
+    </div>
+
+
+    </div>
+    </div>
+    <div class="md:col-span-3 bg-slate-50 p-4 rounded-lg border border-slate-200 mt-6">
+       {# ... (Konten widget Nmap scan tetap sama) ... #}
+    </div>
+
+</div>
+
+<div id="host-scan-detail-api-data"
+     data-get-latency-url-template="{{ url_for('host.api_get_host_latency', host_id=host.host_id) }}" 
+     data-average-latency-url="{{ url_for('host.api_average_latency_per_host') }}" 
+     data-latency-history-url-template="{{ url_for('host.api_host_latency_history', host_id=host.host_id) }}" 
+     data-ml-port-risk-distribution-url="{{ url_for('host.api_ml_port_risk_distribution') }}"
+     data-trigger-nmap-scan-url-template="{{ url_for('host.trigger_detailed_port_scan_api', host_id=host.host_id) }}"
+     data-risky-port-timeline-url-template="{{ url_for('host.api_high_risk_port_timeline', host_id=host.host_id) }}" 
+     data-security-profile-radar-url-template="{{ url_for('host.api_host_security_profile_radar', host_id=host.host_id) }}" {# URL API BARU #}
+     data-csrf-token="{{ csrf_token() }}"
+     style="display: none;">
+</div>
+
+
+
+<script>
+function sanitizeHTML(str) {
+    if (str === null || typeof str === 'undefined') return '';
+    const temp = document.createElement('div');
+    temp.textContent = str;
+    return temp.innerHTML;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    console.log("Host Scan Detail Page JS Loaded - v5 (Chart.js Latency Focus)");
+
+    const pageGlobalStatusDiv = document.getElementById('scanDetailPageGlobalStatus');
+    
+    const refreshLatencyBtnDetail = document.getElementById('refreshHostLatencyBtnDetail');
+    const latencyResultDiv = document.getElementById('pingLatencyResultDisplay'); 
+    const infoHostStatusSpan = document.getElementById('infoHostPingStatus'); 
+
+    const latencySparklineCanvas = document.getElementById('latencySparklineChartCanvas');
+    const latencySparklineMessage = document.getElementById('latencySparklineMessage');
+    let latencySparklineInstance = null;
+
+
+    const fullLatencyHistoryCanvas = document.getElementById('fullLatencyHistoryChartCanvas');
+    const fullLatencyHistoryMessage = document.getElementById('fullLatencyHistoryChartMessage');
+    let fullLatencyHistoryChartInstance = null;
+
+    const riskyPortTimelineCanvas = document.getElementById('riskyPortTimelineChartCanvas');
+    const riskyPortTimelineMessage = document.getElementById('riskyPortTimelineChartMessage');
+    let riskyPortTimelineChartInstance = null;
+
+    const securityProfileRadarCanvas = document.getElementById('securityProfileRadarChartCanvas');
+    const securityProfileRadarMessage = document.getElementById('securityProfileRadarChartMessage');
+    let securityProfileRadarInstance = null;
+
+
+    const apiDataElement = document.getElementById('host-scan-detail-api-data');
+    const GET_LATENCY_URL_TEMPLATE = apiDataElement ? apiDataElement.dataset.getLatencyUrlTemplate : null;
+
+    const LATENCY_HISTORY_API_URL = apiDataElement ? apiDataElement.dataset.latencyHistoryUrlTemplate : null; 
+    // ... (URL dan CSRF token lain jika masih ada fitur Nmap scan) ...
+    
+    const SECURITY_PROFILE_RADAR_API_URL = apiDataElement ? apiDataElement.dataset.securityProfileRadarUrlTemplate : null;
+    const RISKY_PORT_TIMELINE_API_URL = apiDataElement ? apiDataElement.dataset.riskyPortTimelineUrlTemplate : null;
+    const CSRF_TOKEN = apiDataElement ? apiDataElement.dataset.csrfToken : null;
+    
+
+    function displayPageGlobalStatus(message, type = "info", duration = 7000) {
+        if (!pageGlobalStatusDiv) return;
+        let colorClasses = "bg-blue-100 text-blue-700 border-blue-400";
+        if(type === "error") colorClasses = "bg-red-100 text-red-700 border-red-400";
+        if(type === "success") colorClasses = "bg-green-100 text-green-700 border-green-400";
+        if(type === "warning") colorClasses = "bg-yellow-100 text-yellow-700 border-yellow-400";
+        
+        const msgId = 'global-page-msg-' + Date.now();
+        const msgElement = document.createElement('div');
+        msgElement.id = msgId;
+        msgElement.className = `p-3 mb-3 rounded-md border text-sm shadow-sm opacity-0 transition-opacity duration-300 ease-in-out ${colorClasses}`;
+        msgElement.innerHTML = sanitizeHTML(message);
+        
+        pageGlobalStatusDiv.innerHTML = ''; 
+        pageGlobalStatusDiv.appendChild(msgElement);
+        requestAnimationFrame(() => { msgElement.classList.remove('opacity-0');});
+
+        if(duration > 0) {
+            setTimeout(() => {
+                msgElement.classList.add('opacity-0');
+                setTimeout(() => { msgElement.remove(); }, 300);
+            }, duration);
+        }
+    }
+
+    // --- LOGIKA UNTUK REFRESH LATENCY SAAT INI ---
+    if (refreshLatencyBtnDetail && latencyResultDiv && GET_LATENCY_URL_TEMPLATE && infoHostStatusSpan) {
+        refreshLatencyBtnDetail.addEventListener('click', function() {
+            const apiUrl = GET_LATENCY_URL_TEMPLATE; 
+            console.log("Refreshing current latency from: " + apiUrl);
+            // ... (logika fetch dan update DOM untuk latency saat ini seperti sebelumnya) ...
+            // Setelah me-refresh latency saat ini, panggil juga render untuk kedua chart
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    // ... (update DOM untuk latency saat ini) ...
+                    displayPageGlobalStatus("Status & Latency berhasil diperbarui.", "success", 3000);
+                    if (typeof Chart !== 'undefined' && typeof dateFns !== 'undefined') {
+                        renderLatencySparkline(); 
+                        renderFullLatencyHistoryChart();
+                    }
+                })
+                .catch(error => { 
+                    console.error("Error refreshing current latency:", error);
+                    displayPageGlobalStatus(`Error refresh latency: ${error.message}`, "error");
+                 })
+                .finally(() => { /* ... enable tombol ... */ });
+        });
+    }
+
+    // --- Fungsi untuk mengambil dan merender Sparkline Latency (Chart.js) ---
+    function renderLatencySparkline() {
+        if (!latencySparklineCanvas) {
+            console.warn("Sparkline: Elemen canvas 'latencySparklineChartCanvas' tidak ditemukan.");
+            return;
+        }
+        if (!LATENCY_HISTORY_API_URL) {
+            if (latencySparklineMessage) latencySparklineMessage.textContent = 'Konfigurasi API riwayat latency hilang.';
+            console.error("Sparkline: URL API riwayat latency tidak tersedia.");
+            return;
+        }
+        if (typeof Chart === 'undefined' || typeof dateFns === 'undefined') {
+            if (latencySparklineMessage) latencySparklineMessage.textContent = 'Chart tidak dapat dimuat (pustaka chart hilang).';
+            console.error("Sparkline: Pustaka Chart.js atau adapter tanggal (date-fns) tidak termuat.");
+            return;
+        }
+        
+        const apiUrl = LATENCY_HISTORY_API_URL; 
+        console.log("Sparkline: Fetching latency history from: " + apiUrl);
+        if(latencySparklineMessage) latencySparklineMessage.textContent = 'Memuat...';
+        latencySparklineCanvas.style.display = 'none'; 
+
+        fetch(apiUrl)
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw new Error(err.error || err.message || `Network error: ${response.status}`); });
+                }
+                return response.json();
+            })
+            .then(apiData => {
+                console.log("Sparkline: Data riwayat latency diterima:", apiData);
+                if (latencySparklineMessage) latencySparklineMessage.textContent = ''; 
+                
+                if (apiData && apiData.series && apiData.series[0] && apiData.series[0].data && apiData.series[0].data.length > 0) {
+                    latencySparklineCanvas.style.display = 'block';
+                    const rawData = apiData.series[0].data;
+                    // Data untuk Chart.js: array objek {x: Date, y: value}
+                    const chartDataPoints = rawData.map(dp => ({ 
+                        x: new Date(dp[0]), // Konversi string ISO ke objek Date
+                        y: (dp[1] !== null && !isNaN(parseFloat(dp[1]))) ? parseFloat(dp[1]) : null 
+                    }));
+
+                    if (latencySparklineInstance) { latencySparklineInstance.destroy(); }
+
+                    const ctx = latencySparklineCanvas.getContext('2d');
+                    latencySparklineInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            // labels tidak diperlukan jika data berupa objek {x,y} dan sumbu x adalah 'time'
+                            datasets: [{
+                                label: apiData.series[0].name || 'Avg Latency',
+                                data: chartDataPoints, // Menggunakan data yang sudah diproses
+                                borderColor: '#3b82f6', 
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 1, 
+                                pointRadius: 0, 
+                                pointHoverRadius: 2,
+                                fill: true, 
+                                tension: 0.4, 
+                                spanGaps: true 
+                            }]
+                        },
+                        options: { 
+                            responsive: true, maintainAspectRatio: false,
+                            scales: { 
+                                x: { type: 'time', adapters: { date: { id: 'date-fns' } }, time: { unit: 'hour', tooltipFormat: 'dd MMM HH:mm' }, display: false }, 
+                                y: { display: false, beginAtZero: true, suggestedMin: 0 } 
+                            },
+                            plugins: { 
+                                legend: { display: false }, 
+                                tooltip: { 
+                                    mode: 'index', intersect: false, 
+                                    callbacks: { 
+                                        title: (items) => items.length ? new Date(items[0].parsed.x).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) : '',
+                                        label: (ctxEl) => ctxEl.parsed.y !== null ? `${ctxEl.dataset.label || 'Latency'}: ${ctxEl.parsed.y.toFixed(1)} ms` : 'N/A'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    if (latencySparklineMessage) latencySparklineMessage.textContent = 'Tidak ada riwayat latency.';
+                    latencySparklineCanvas.style.display = 'none';
+                    console.log("Sparkline: Tidak ada data riwayat latency yang cukup.");
+                }
+            })
+            .catch(error => {
+                console.error('Sparkline: Error fetching latency history:', error);
+                if (latencySparklineMessage) latencySparklineMessage.textContent = `Gagal: ${sanitizeHTML(error.message)}`;
+                latencySparklineCanvas.style.display = 'none';
+            });
+    }
+
+    // --- Fungsi untuk mengambil dan merender Chart Riwayat Latency Besar (Chart.js) ---
+    function renderFullLatencyHistoryChart() {
+        if (!fullLatencyHistoryCanvas) {
+            console.warn("FULL_CHART: Elemen canvas 'fullLatencyHistoryChartCanvas' tidak ditemukan.");
+            return;
+        }
+        if (!LATENCY_HISTORY_API_URL) {
+            if (fullLatencyHistoryMessage) fullLatencyHistoryMessage.textContent = 'Config API error.';
+            console.error("FULL_CHART: URL API riwayat latency tidak tersedia.");
+            return;
+        }
+         if (typeof Chart === 'undefined' || typeof dateFns === 'undefined') {
+            if (fullLatencyHistoryMessage) fullLatencyHistoryMessage.textContent = 'Pustaka chart error.';
+            console.error("FULL_CHART: Chart.js atau adapter tanggal tidak termuat.");
+            return;
+        }
+        
+        const apiUrl = LATENCY_HISTORY_API_URL; // Menggunakan URL yang sudah diambil
+        console.log("FULL_CHART: Fetching REAL latency history from: " + apiUrl);
+        if(fullLatencyHistoryMessage) fullLatencyHistoryMessage.textContent = 'Memuat data riwayat latency...';
+        fullLatencyHistoryCanvas.style.display = 'none';
+
+        fetch(apiUrl)
+            .then(response => {
+                console.log("FULL_CHART: API Response Status:", response.status);
+                if (!response.ok) {
+                     return response.text().then(text => {
+                        console.error("FULL_CHART: API Error Text -", text);
+                        throw new Error(`API error ${response.status}: ${text.substring(0,100)}`); 
+                    });
+                }
+                return response.json();
+            })
+            .then(apiData => {
+                console.log("FULL_CHART: Data riwayat latency diterima:", JSON.stringify(apiData, null, 2));
+                if (fullLatencyHistoryMessage) fullLatencyHistoryMessage.textContent = ''; 
+                
+                if (apiData && apiData.series && apiData.series[0] && apiData.series[0].data && apiData.series[0].data.length > 0) {
+                    fullLatencyHistoryCanvas.style.display = 'block';
+                    const rawData = apiData.series[0].data;
+                    const chartDataPoints = rawData.map(dp => ({ 
+                        x: dp[0], 
+                        y: (dp[1] !== null && !isNaN(parseFloat(dp[1]))) ? parseFloat(dp[1]) : null 
+                    }));
+                    console.log("FULL_CHART: Processed chart data points:", chartDataPoints);
+
+                    if (fullLatencyHistoryChartInstance) { fullLatencyHistoryChartInstance.destroy(); }
+
+                    const ctx = fullLatencyHistoryCanvas.getContext('2d');
+                    fullLatencyHistoryChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            datasets: [{
+                                label: apiData.series[0].name || 'Avg Latency (ms)',
+                                data: chartDataPoints,
+                                borderColor: '#0ea5e9', 
+                                backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                                borderWidth: 2, pointRadius: 2, pointHoverRadius: 5, pointBackgroundColor: '#0ea5e9',
+                                fill: true, tension: 0.3, spanGaps: true
+                            }]
+                        },
+                        options: { 
+                            responsive: true, maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    type: 'time',
+                                    time: { 
+                                        unit: 'hour', 
+                                        tooltipFormat: 'PPpp', 
+                                        displayFormats: { hour: 'HH:mm', day: 'dd MMM' } 
+                                    },
+                                    title: { display: true, text: 'Waktu' }, 
+                                    grid: { display: false }
+                                },
+                                y: {
+                                    beginAtZero: true, 
+                                    title: { display: true, text: 'Avg. Latency (ms)' },
+                                    ticks: { precision: 0, callback: function(value) { return value + ' ms';} }
+                                }
+                            },
+                            plugins: {
+                                legend: { position: 'top', labels:{ usePointStyle:true } },
+                                tooltip: { 
+                                    mode: 'index', intersect: false,
+                                    callbacks: { 
+                                        label: function(context) { 
+                                            let label = context.dataset.label || '';
+                                            if (label) { label += ': '; }
+                                            if (context.parsed.y !== null && !isNaN(context.parsed.y)) {
+                                                label += context.parsed.y.toFixed(1) + ' ms';
+                                            } else { label += 'N/A'; }
+                                            return label;
+                                        } 
+                                    } 
+                                }
+                            }
+                        }
+                    });
+                    console.log("FULL_CHART: Chart dirender.");
+                } else {
+                    if (fullLatencyHistoryMessage) fullLatencyHistoryMessage.textContent = 'Tidak ada data riwayat latency yang cukup untuk chart besar.';
+                    fullLatencyHistoryCanvas.style.display = 'none';
+                    console.log("FULL_CHART: Tidak ada data riwayat latency yang cukup.");
+                }
+            })
+            .catch(error => {
+                console.error('FULL_CHART: Error fetching atau rendering latency history:', error);
+                if (fullLatencyHistoryMessage) fullLatencyHistoryMessage.textContent = `Gagal memuat chart: ${sanitizeHTML(error.message)}`;
+                fullLatencyHistoryCanvas.style.display = 'none';
+            });
+    }
+    function renderRiskyPortTimelineChart() {
+        if (!riskyPortTimelineCanvas) {
+            console.warn("Timeline Chart: Elemen canvas 'riskyPortTimelineChartCanvas' tidak ditemukan.");
+            if (riskyPortTimelineMessage) riskyPortTimelineMessage.textContent = 'Area chart timeline tidak ditemukan.';
+            return;
+        }
+        if (!RISKY_PORT_TIMELINE_API_URL) {
+            if (riskyPortTimelineMessage) riskyPortTimelineMessage.textContent = 'Chart timeline tidak dapat dimuat (URL API hilang).';
+            console.error("Timeline Chart: URL API timeline port berisiko tidak tersedia.");
+            return;
+        }
+        if (typeof Chart === 'undefined' || typeof dateFns === 'undefined') {
+            if (riskyPortTimelineMessage) riskyPortTimelineMessage.textContent = 'Chart timeline tidak dapat dimuat (pustaka chart hilang).';
+            console.error("Timeline Chart: Pustaka Chart.js atau adapter tanggal (date-fns) tidak termuat.");
+            riskyPortTimelineCanvas.style.display = 'none';
+            return;
+        }
+        
+        const apiUrl = RISKY_PORT_TIMELINE_API_URL; // Menggunakan URL yang sudah diambil
+        console.log("Timeline Chart: Fetching risky port timeline data from: " + apiUrl);
+        if(riskyPortTimelineMessage) riskyPortTimelineMessage.textContent = 'Memuat timeline aktivitas port berisiko...';
+        riskyPortTimelineCanvas.style.display = 'none'; // Sembunyikan canvas saat loading awal
+
+        fetch(apiUrl)
+            .then(response => {
+                console.log("Timeline Chart: API Response Status:", response.status);
+                if (!response.ok) {
+                    return response.text().then(text => { 
+                        console.error("Timeline Chart: API Error Text -", text);
+                        throw new Error(`API error ${response.status}: ${text.substring(0,150)}`); 
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Timeline Chart: Data diterima:", JSON.stringify(data, null, 2));
+                if (riskyPortTimelineMessage) riskyPortTimelineMessage.textContent = ''; 
+                
+                if (data && data.events && Array.isArray(data.events) && data.events.length > 0) {
+                    riskyPortTimelineCanvas.style.display = 'block';
+                    
+                    // Data untuk Chart.js line chart
+                    const chartDataPoints = data.events.map(event => ({
+                        x: event.x, // Timestamp ISO string dari API
+                        y: 1,      // Nilai Y konstan untuk semua event
+                        labelDetail: event.label,
+                        port: event.port,
+                        protocol: event.protocol,
+                        service: event.service
+                    }));
+                    console.log("Timeline Chart: Processed chart data points:", chartDataPoints);
+
+                    if (riskyPortTimelineChartInstance) { riskyPortTimelineChartInstance.destroy(); }
+
+                    const ctx = riskyPortTimelineCanvas.getContext('2d');
+                    riskyPortTimelineChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            datasets: [{
+                                label: 'Port Berisiko Terdeteksi Terbuka',
+                                data: chartDataPoints,
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                borderColor: 'rgba(239, 68, 68, 1)',
+                                borderWidth: 2,
+                                pointRadius: 6,
+                                pointHoverRadius: 8,
+                                fill: true,
+                                tension: 0.1,
+                                spanGaps: true
+                            }]
+                        },
+                        options: { 
+                            responsive: true, 
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    type: 'time',
+                                    time: { 
+                                        unit: 'day',
+                                        tooltipFormat: 'PPpp',
+                                        displayFormats: { day: 'dd MMM yy', hour: 'dd MMM HH:mm' } 
+                                    },
+                                    title: { display: true, text: 'Waktu Terdeteksi (first_seen)' },
+                                    grid: { display: true, color: 'rgba(200,200,200,0.1)' }
+                                },
+                                y: {
+                                    display: false,
+                                    min: 0,
+                                    max: 2
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: { 
+                                    enabled: true,
+                                    mode: 'nearest',
+                                    intersect: false,
+                                    backgroundColor: 'rgba(0,0,0,0.85)',
+                                    titleFont: { size: 12, weight: 'bold'},
+                                    bodyFont: { size: 11 },
+                                    padding: 10,
+                                    callbacks: { 
+                                        title: function(tooltipItems) {
+                                            if (tooltipItems.length > 0) {
+                                                const date = new Date(tooltipItems[0].parsed.x);
+                                                return date.toLocaleString('id-ID', { 
+                                                    dateStyle: 'full', 
+                                                    timeStyle: 'short' 
+                                                });
+                                            }
+                                            return '';
+                                        },
+                                        label: function(context) {
+                                            const dataPoint = context.dataset.data[context.dataIndex];
+                                            return dataPoint && dataPoint.labelDetail ? 
+                                                sanitizeHTML(dataPoint.labelDetail) : 
+                                                'Detail tidak tersedia';
+                                        }
+                                    } 
+                                }
+                            }
+                        }
+                    });
+                    console.log("Timeline Chart: Chart dirender.");
+                } else {
+                    if (riskyPortTimelineMessage) {
+                        riskyPortTimelineMessage.textContent = 
+                            'Tidak ada aktivitas port berisiko tinggi yang tercatat untuk host ini.';
+                    }
+                    riskyPortTimelineCanvas.style.display = 'none';
+                    console.log("Timeline Chart: Tidak ada data event port berisiko.");
+                }
+            })
+            .catch(error => {
+                console.error('Timeline Chart: Error fetching data:', error);
+                if (riskyPortTimelineMessage) {
+                    riskyPortTimelineMessage.textContent = 
+                        `Gagal memuat timeline: ${sanitizeHTML(error.message)}`;
+                }
+                riskyPortTimelineCanvas.style.display = 'none';
+            });
+        }
+    
+    function renderSecurityProfileRadarChart() {
+        if (!securityProfileRadarCanvas) {
+            console.warn("Radar Chart: Elemen canvas 'securityProfileRadarChartCanvas' tidak ditemukan.");
+            if (securityProfileRadarMessage) securityProfileRadarMessage.textContent = 'Area chart profil keamanan tidak ditemukan.';
+            return;
+        }
+        if (!SECURITY_PROFILE_RADAR_API_URL) {
+            if (securityProfileRadarMessage) securityProfileRadarMessage.textContent = 'Chart profil keamanan tidak dapat dimuat (URL API hilang).';
+            console.error("Radar Chart: URL API profil keamanan tidak tersedia.");
+            return;
+        }
+        if (typeof Chart === 'undefined') { // Pustaka Chart.js harus sudah dimuat
+            if (securityProfileRadarMessage) securityProfileRadarMessage.textContent = 'Chart profil keamanan tidak dapat dimuat (pustaka Chart.js hilang).';
+            console.error("Radar Chart: Pustaka Chart.js tidak termuat.");
+            securityProfileRadarCanvas.style.display = 'none';
+            return;
+        }
+        
+        const apiUrl = SECURITY_PROFILE_RADAR_API_URL; 
+        console.log("Radar Chart: Fetching security profile data from: " + apiUrl);
+        if(securityProfileRadarMessage) securityProfileRadarMessage.textContent = 'Memuat profil keamanan...';
+        securityProfileRadarCanvas.style.display = 'none'; // Sembunyikan canvas saat loading awal
+
+        fetch(apiUrl)
+            .then(response => {
+                console.log("Radar Chart: API Response Status:", response.status);
+                if (!response.ok) {
+                    return response.json().then(err => { 
+                        console.error("Radar Chart: API Error JSON -", err);
+                        throw new Error(err.error || err.message || `Network error: ${response.status}`); 
+                    }).catch(() => {
+                        console.error("Radar Chart: API Error (bukan JSON) -", response.statusText);
+                        throw new Error(`Network error: ${response.status} ${response.statusText}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Radar Chart: Data diterima:", data);
+                if (securityProfileRadarMessage) securityProfileRadarMessage.textContent = ''; 
+                
+                if (data && data.labels && data.labels.length > 0 && data.datasets && data.datasets[0] && data.datasets[0].data && data.datasets[0].data.length > 0) {
+                    securityProfileRadarCanvas.style.display = 'block';
+                    
+                    if (securityProfileRadarInstance) { securityProfileRadarInstance.destroy(); }
+
+                    const ctx = securityProfileRadarCanvas.getContext('2d');
+                    securityProfileRadarInstance = new Chart(ctx, {
+                        type: 'radar',
+                        data: {
+                            labels: data.labels, // ["Keamanan Port", "Minim Risiko Tinggi", ...]
+                            datasets: data.datasets.map(dataset => ({ 
+                                label: dataset.label || 'Profil Keamanan', // Label dataset dari API
+                                data: dataset.data, // Array nilai skor [score1, score2, ...]
+                                backgroundColor: dataset.backgroundColor || 'rgba(54, 162, 235, 0.4)', // Warna area radar
+                                borderColor: dataset.borderColor || 'rgba(54, 162, 235, 1)',     // Warna garis radar
+                                pointBackgroundColor: dataset.pointBackgroundColor || 'rgba(54, 162, 235, 1)',
+                                pointBorderColor: dataset.pointBorderColor || "#fff",
+                                pointHoverBackgroundColor: dataset.pointHoverBackgroundColor || "#fff",
+                                pointHoverBorderColor: dataset.pointHoverBorderColor || 'rgba(54, 162, 235, 1)',
+                                borderWidth: dataset.borderWidth || 2,
+                                pointRadius: dataset.pointRadius || 3,
+                                pointHoverRadius: dataset.pointHoverRadius || 5
+                            }))
+                        },
+                        options: { 
+                            responsive: true, 
+                            maintainAspectRatio: false,
+                            elements: {
+                                line: {
+                                    borderWidth: 2 
+                                }
+                            },
+                            scales: {
+                                r: { // Konfigurasi sumbu radial (nilai)
+                                    angleLines: { display: true, color: 'rgba(0, 0, 0, 0.1)' },
+                                    suggestedMin: 0,
+                                    suggestedMax: 100, // Karena skor dinormalisasi ke 0-100
+                                    pointLabels: {
+                                        font: { size: 10, weight: '500' }, 
+                                        color: '#4A5568' // text-slate-600
+                                    },
+                                    ticks: {
+                                        display: true, 
+                                        stepSize: 25, 
+                                        backdropColor: 'rgba(255, 255, 255, 0.75)', 
+                                        color: '#718096' // text-slate-500
+                                    },
+                                    grid: { color: 'rgba(0, 0, 0, 0.08)'}
+                                }
+                            },
+                            plugins: {
+                                legend: { 
+                                    display: data.datasets.length > 1, // Tampilkan jika ada lebih dari 1 dataset
+                                    position: 'top',
+                                    labels: { font: {size: 11}}
+                                },
+                                title: {
+                                    display: false, // Judul utama widget sudah ada di HTML
+                                },
+                                tooltip: {
+                                    enabled: true,
+                                    callbacks: {
+                                        label: function(context) {
+                                            return `${context.dataset.label || 'Skor'}: ${context.formattedValue}`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    console.log("Radar Chart: Chart profil keamanan dirender.");
+                } else {
+                    if (securityProfileRadarMessage) securityProfileRadarMessage.textContent = 'Tidak ada data profil keamanan untuk ditampilkan.';
+                    securityProfileRadarCanvas.style.display = 'none';
+                    console.log("Radar Chart: Tidak ada data yang valid untuk ditampilkan.");
+                }
+            })
+            .catch(error => {
+                console.error('Radar Chart: Error fetching data:', error);
+                if (securityProfileRadarMessage) securityProfileRadarMessage.textContent = `Gagal memuat profil: ${sanitizeHTML(error.message)}`;
+                securityProfileRadarCanvas.style.display = 'none';
+            });
+    }
+
+    // Panggil fungsi untuk merender kedua chart saat halaman dimuat
+    if (typeof Chart !== 'undefined' && typeof dateFns !== 'undefined') { // Pastikan dateFns juga dicek
+        if (latencySparklineCanvas && LATENCY_HISTORY_API_URL) renderLatencySparkline(); 
+        if (fullLatencyHistoryCanvas && LATENCY_HISTORY_API_URL) renderFullLatencyHistoryChart(); 
+
+        if (riskyPortTimelineCanvas && RISKY_PORT_TIMELINE_API_URL) renderRiskyPortTimelineChart();
+        if (securityProfileRadarCanvas && SECURITY_PROFILE_RADAR_API_URL) {
+            renderSecurityProfileRadarChart();
+        }
+    } else {
+        console.error("Chart.js atau date-fns adapter tidak termuat. Chart tidak dapat dirender.");
+        if (latencySparklineMessage) latencySparklineMessage.textContent = 'Error: Pustaka Chart/Adapter tidak termuat.';
+        if (latencySparklineCanvas) latencySparklineCanvas.style.display = 'none';
+        if (fullLatencyHistoryMessage) fullLatencyHistoryMessage.textContent = 'Error: Pustaka Chart/Adapter tidak termuat.';
+        if (fullLatencyHistoryCanvas) fullLatencyHistoryCanvas.style.display = 'none';
+    }
+    
+    // ... (Logika Nmap Port Scan tetap sama) ...
+});
+
+    
+</script>
+
+{% endblock %}

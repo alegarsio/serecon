@@ -1,0 +1,292 @@
+{% extends "superadmin_dashboard_base.html" %}
+
+{% block page_title %}{{ title|default("Daftar Peringatan") }}{% endblock %}
+{% block header_title %}{{ title|default("Manajemen Peringatan Keamanan") }}{% endblock %}
+
+{% block content %}
+<div class="bg-white p-6 rounded-xl shadow-lg">
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4 pb-4 border-b border-slate-200">
+        <h2 class="text-2xl font-semibold text-slate-700">Daftar Peringatan</h2>
+        {# Tombol Aksi Tambahan (misalnya, buat alert manual atau refresh) bisa ditambahkan di sini #}
+        {# 
+        <button id="refreshAlertsBtn" 
+                class="text-sm bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-4 rounded-md shadow-sm">
+            Refresh Daftar
+        </button> 
+        #}
+    </div>
+
+    <form method="GET" action="{{ url_for('alert.list_alerts') }}" class="mb-6 p-4 bg-slate-50 rounded-lg border border-slate-200 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-end">
+            <div>
+                <label for="filter_status" class="block text-xs font-medium text-slate-700">Status Peringatan:</label>
+                <select name="status" id="filter_status" class="mt-1 block w-full pl-3 pr-10 py-1.5 text-xs border-slate-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 rounded-md">
+                    <option value="semua" {% if not current_filter_status or current_filter_status == 'semua' %}selected{% endif %}>Semua Status</option>
+                    {% for status_option in statuses %} {# 'statuses' dikirim dari controller #}
+                        <option value="{{ status_option }}" {% if current_filter_status == status_option %}selected{% endif %}>{{ status_option }}</option>
+                    {% endfor %}
+                    <option value="Baru" {% if current_filter_status == 'Baru' %}selected{% endif %}>Baru</option>
+                    <option value="Dilihat" {% if current_filter_status == 'Dilihat' %}selected{% endif %}>Dilihat</option>
+                    <option value="Ditangani" {% if current_filter_status == 'Ditangani' %}selected{% endif %}>Ditangani</option>
+                    <option value="Selesai" {% if current_filter_status == 'Selesai' %}selected{% endif %}>Selesai</option>
+                    <option value="Diabaikan" {% if current_filter_status == 'Diabaikan' %}selected{% endif %}>Diabaikan</option>
+                </select>
+            </div>
+            <div>
+                <label for="filter_severity" class="block text-xs font-medium text-slate-700">Tingkat Keparahan:</label>
+                <select name="severity" id="filter_severity" class="mt-1 block w-full pl-3 pr-10 py-1.5 text-xs border-slate-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 rounded-md">
+                    <option value="semua" {% if not current_filter_severity or current_filter_severity == 'semua' %}selected{% endif %}>Semua Severity</option>
+                    {% for severity_option in severities %} {# 'severities' dikirim dari controller #}
+                        <option value="{{ severity_option }}" {% if current_filter_severity == severity_option %}selected{% endif %}>{{ severity_option }}</option>
+                    {% endfor %}
+                     <option value="Kritis" {% if current_filter_severity == 'Kritis' %}selected{% endif %}>Kritis</option>
+                     <option value="Tinggi" {% if current_filter_severity == 'Tinggi' %}selected{% endif %}>Tinggi</option>
+                     <option value="Medium" {% if current_filter_severity == 'Medium' %}selected{% endif %}>Medium</option>
+                     <option value="Rendah" {% if current_filter_severity == 'Rendah' %}selected{% endif %}>Rendah</option>
+                     <option value="Informasional" {% if current_filter_severity == 'Informasional' %}selected{% endif %}>Informasional</option>
+                </select>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-1 flex items-end space-x-2">
+                <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 border border-transparent shadow-sm text-xs font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Filter
+                </button>
+                <a href="{{ url_for('alert.list_alerts') }}" class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 border border-slate-300 shadow-sm text-xs font-medium rounded-md text-slate-700 bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Reset
+                </a>
+            </div>
+        </div>
+    </form>
+
+    <div class="overflow-x-auto rounded-lg border border-slate-200">
+        <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-100">
+                <tr>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Waktu</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Severity</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Sumber</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Deskripsi</th>
+                    <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-slate-600 uppercase tracking-wider">Host Terkait</th>
+                    <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-slate-600 uppercase tracking-wider">Status</th>
+                    <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-slate-600 uppercase tracking-wider">Aksi</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-slate-100 text-slate-700">
+                {% if alerts_pagination and alerts_pagination.items %}
+                    {% for alert_item_tuple in alerts_pagination.items %}
+                        {% set alert_item = alert_item_tuple[0] %} {# Objek Alert ada di indeks 0 dari tuple hasil query #}
+                        {% set host_hostname = alert_item_tuple.hostname %} {# Akses kolom dari hasil query join #}
+                        {% set host_ip = alert_item_tuple.ip_address %}
+                        {# acknowledged_username tidak langsung dipakai di tabel utama, tapi bisa untuk modal #}
+                        <tr class="hover:bg-slate-50/70 transition-colors duration-100 alert-row" data-alert-id="{{ alert_item.alert_id }}">
+                            <td class="px-4 py-3 whitespace-nowrap text-xs" title="{{ alert_item.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') if alert_item.timestamp else 'N/A' }}">
+                                {{ alert_item.timestamp.strftime('%d %b %y, %H:%M') if alert_item.timestamp else 'N/A' }}
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs">
+                                {% set severity_color = 'bg-slate-100 text-slate-700 border border-slate-300' %}
+                                {% if alert_item.severity == 'Tinggi' %} {% set severity_color = 'bg-red-100 text-red-800 border border-red-300' %}
+                                {% elif alert_item.severity == 'Kritis' %} {% set severity_color = 'bg-red-200 text-red-900 border border-red-400 font-bold' %}
+                                {% elif alert_item.severity == 'Medium' %} {% set severity_color = 'bg-amber-100 text-amber-800 border border-amber-300' %}
+                                {% elif alert_item.severity == 'Rendah' %} {% set severity_color = 'bg-sky-100 text-sky-800 border border-sky-300' %}
+                                {% elif alert_item.severity == 'Informasional' %} {% set severity_color = 'bg-blue-100 text-blue-800 border border-blue-300' %}
+                                {% endif %}
+                                <span class="px-2 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full {{ severity_color }}">
+                                    {{ alert_item.severity }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs text-slate-600">{{ alert_item.source }}</td>
+                            <td class="px-4 py-3 text-xs text-slate-600 max-w-xs truncate" title="{{ alert_item.description }}">
+                                {{ alert_item.description }}
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs">
+                                {% if alert_item.host_id %}
+                                    <a href="{{ url_for('host.scan_detail_page', host_id=alert_item.host_id) }}" class="text-indigo-600 hover:underline">
+                                        {{ host_hostname or host_ip or 'Host ID: ' ~ alert_item.host_id }}
+                                    </a>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap text-xs text-center status-cell-{{ alert_item.alert_id }}"> {# ID unik untuk status #}
+                                {{ alert_item.status }}
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap text-center text-xs">
+                                <button class="view-alert-details-btn p-1 text-blue-600 hover:text-blue-800" title="Lihat Detail & Update Status"
+                                        data-alert-id="{{ alert_item.alert_id }}"
+                                        data-description="{{ alert_item.description }}"
+                                        data-details="{{ alert_item.details|tojson|e if alert_item.details else '{}' }}"
+                                        data-current-status="{{ alert_item.status }}"
+                                        data-source="{{ alert_item.source }}"
+                                        data-severity="{{ alert_item.severity }}"
+                                        data-timestamp="{{ alert_item.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') if alert_item.timestamp else 'N/A' }}"
+                                        data-host-info="{{ (host_hostname or host_ip or 'Tidak terkait host spesifik') if alert_item.host_id else 'Tidak terkait host spesifik' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline-block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="7" class="text-center py-10 text-slate-500 italic">Belum ada peringatan.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if alerts_pagination and alerts_pagination.pages > 1 %}
+    <div class="mt-6 flex justify-center">
+        {# ... (Logika pagination tetap sama seperti di Canvas list_alerts_template) ... #}
+    </div>
+    {% endif %}
+</div>
+
+<div id="alertDetailModal" class="fixed inset-0 z-[150] bg-slate-900 bg-opacity-50 backdrop-blur-sm flex items-center justify-center hidden p-4 transition-opacity duration-300 ease-in-out opacity-0">
+    <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto transform transition-all scale-95">
+        <div class="flex justify-between items-center pb-3 border-b">
+            <h3 class="text-lg font-semibold text-slate-800" id="modalAlertTitle">Detail Peringatan</h3>
+            <button id="closeAlertModalBtn" class="text-slate-400 hover:text-slate-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <div class="mt-4 text-sm space-y-3">
+            <p><strong>ID Peringatan:</strong> <span id="modalAlertId" class="font-mono"></span></p>
+            <p><strong>Waktu:</strong> <span id="modalAlertTimestamp"></span></p>
+            <p><strong>Severity:</strong> <span id="modalAlertSeverity"></span></p>
+            <p><strong>Sumber:</strong> <span id="modalAlertSource"></span></p>
+            <p><strong>Host Terkait:</strong> <span id="modalAlertHostInfo"></span></p>
+            <div><strong>Deskripsi:</strong> <p id="modalAlertDescription" class="mt-1 p-2 bg-slate-50 border rounded-md whitespace-pre-wrap"></p></div>
+            <div><strong>Detail Tambahan (JSON):</strong> <pre id="modalAlertDetailsJson" class="mt-1 p-2 bg-slate-800 text-slate-200 border border-slate-700 rounded-md text-xs overflow-x-auto max-h-40"></pre></div>
+            
+            <div class="mt-4 pt-4 border-t">
+                <label for="modalUpdateStatusSelect" class="block text-sm font-medium text-slate-700">Ubah Status Peringatan:</label>
+                <div class="mt-1 flex items-center space-x-2">
+                    <select id="modalUpdateStatusSelect" class="block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                        <option value="Baru">Baru</option>
+                        <option value="Dilihat">Dilihat</option>
+                        <option value="Ditangani">Ditangani</option>
+                        <option value="Selesai">Selesai</option>
+                        <option value="Diabaikan">Diabaikan</option>
+                    </select>
+                    <button id="submitUpdateStatusBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 px-4 rounded-md text-sm">Update</button>
+                </div>
+                <div id="modalStatusUpdateMessage" class="text-xs mt-2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const alertDetailModal = document.getElementById('alertDetailModal');
+    const closeAlertModalBtn = document.getElementById('closeAlertModalBtn');
+    const viewDetailButtons = document.querySelectorAll('.view-alert-details-btn');
+    let currentAlertIdForModal = null;
+
+    const modalAlertId = document.getElementById('modalAlertId');
+    const modalAlertTimestamp = document.getElementById('modalAlertTimestamp');
+    // ... (elemen modal lain seperti di Canvas list_alerts_template) ...
+    const modalAlertSeverity = document.getElementById('modalAlertSeverity');
+    const modalAlertSource = document.getElementById('modalAlertSource');
+    const modalAlertHostInfo = document.getElementById('modalAlertHostInfo');
+    const modalAlertDescription = document.getElementById('modalAlertDescription');
+    const modalAlertDetailsJson = document.getElementById('modalAlertDetailsJson');
+    const modalUpdateStatusSelect = document.getElementById('modalUpdateStatusSelect');
+    const submitUpdateStatusBtn = document.getElementById('submitUpdateStatusBtn');
+    const modalStatusUpdateMessage = document.getElementById('modalStatusUpdateMessage');
+
+
+    function openModal() { /* ... (implementasi openModal seperti di Canvas list_alerts_template) ... */ }
+    function closeModal() { /* ... (implementasi closeModal seperti di Canvas list_alerts_template) ... */ }
+
+    if (closeAlertModalBtn) { closeAlertModalBtn.addEventListener('click', closeModal); }
+    if (alertDetailModal) { /* ... (event listener klik di luar modal) ... */ }
+
+    viewDetailButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            currentAlertIdForModal = this.dataset.alertId;
+            if(modalAlertId) modalAlertId.textContent = currentAlertIdForModal;
+            if(modalAlertTimestamp) modalAlertTimestamp.textContent = this.dataset.timestamp;
+            if(modalAlertSeverity) modalAlertSeverity.textContent = this.dataset.severity;
+            if(modalAlertSource) modalAlertSource.textContent = this.dataset.source;
+            if(modalAlertHostInfo) modalAlertHostInfo.textContent = this.dataset.hostInfo;
+            if(modalAlertDescription) modalAlertDescription.textContent = this.dataset.description;
+            
+            if(modalAlertDetailsJson) {
+                try {
+                    const details = JSON.parse(this.dataset.details);
+                    modalAlertDetailsJson.textContent = JSON.stringify(details, null, 2);
+                } catch (e) {
+                    modalAlertDetailsJson.textContent = this.dataset.details || 'Tidak ada detail tambahan.';
+                }
+            }
+            
+            if(modalUpdateStatusSelect) modalUpdateStatusSelect.value = this.dataset.currentStatus;
+            if(modalStatusUpdateMessage) modalStatusUpdateMessage.textContent = '';
+            openModal();
+        });
+    });
+
+    if (submitUpdateStatusBtn) {
+        submitUpdateStatusBtn.addEventListener('click', function() {
+            const newStatus = modalUpdateStatusSelect.value;
+            if (!currentAlertIdForModal || !newStatus) return;
+
+            submitUpdateStatusBtn.disabled = true;
+            submitUpdateStatusBtn.textContent = 'Updating...';
+            if(modalStatusUpdateMessage) modalStatusUpdateMessage.textContent = '';
+
+            const formData = new FormData();
+            formData.append('new_status', newStatus);
+            // Ambil CSRF token dari meta tag atau variabel global Flask jika ada
+            const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+            const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : "{{ csrf_token() }}"; // Fallback ke Jinja
+
+            // Perhatikan URL: menggunakan template literal untuk membangun URL yang benar
+            const updateUrl = `{{ url_for('alert.list_alerts') }}${currentAlertIdForModal}/update_status`; 
+            // Alternatif jika url_for alert.update_alert_status ada:
+            // const updateUrl = `{{ url_for('alert.update_alert_status', alert_id=0) }}`.replace('0', currentAlertIdForModal);
+
+
+            fetch(updateUrl, { 
+                method: 'POST',
+                body: formData,
+                headers: { 'X-CSRFToken': csrfToken }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if(modalStatusUpdateMessage) modalStatusUpdateMessage.className = 'text-xs text-green-600';
+                    // Update status di tabel secara dinamis
+                    const statusCell = document.querySelector(`.status-cell-\${currentAlertIdForModal}`);
+                    if (statusCell) {
+                        statusCell.textContent = newStatus;
+                    }
+                     // Beri feedback visual pada baris tabel
+                    const alertRow = document.querySelector(`tr[data-alert-id="\${currentAlertIdForModal}"]`);
+                    if(alertRow) {
+                        alertRow.classList.add('bg-green-50');
+                        setTimeout(() => alertRow.classList.remove('bg-green-50'), 2000);
+                    }
+                    setTimeout(closeModal, 1500);
+                } else {
+                    if(modalStatusUpdateMessage) modalStatusUpdateMessage.className = 'text-xs text-red-600';
+                }
+                if(modalStatusUpdateMessage) modalStatusUpdateMessage.textContent = data.message;
+            })
+            .catch(error => {
+                console.error("Error updating alert status:", error);
+                if(modalStatusUpdateMessage) {
+                    modalStatusUpdateMessage.className = 'text-xs text-red-600';
+                    modalStatusUpdateMessage.textContent = "Gagal menghubungi server.";
+                }
+            })
+            .finally(() => {
+                submitUpdateStatusBtn.disabled = false;
+                submitUpdateStatusBtn.textContent = 'Update';
+            });
+        });
+    }
+});
+</script>
+{% endblock page_scripts %}

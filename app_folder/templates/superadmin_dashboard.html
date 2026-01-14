@@ -1,0 +1,1302 @@
+{% extends "superadmin_dashboard_base.html" %}
+
+{# Mengisi blok judul halaman yang ada di tag <title> #}
+{% block page_title %}{{ title|default("Dashboard Super Admin") }}{% endblock %}
+
+{% block header_title %}{{ title|default("Dashboard Super Admin") }}{% endblock %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{# Opsional, tetapi sangat direkomendasikan untuk sumbu waktu yang lebih baik: Chart.js date adapter #}
+{# Jika menggunakan ini, pastikan data timestamp dari API dalam format ISO 8601 atau objek Date JavaScript #}
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<div class="space-y-8">
+    
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 bg-indigo-500 rounded-md p-3 shadow">
+                        <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-slate-500 truncate">
+                                Total Host Terdaftar
+                            </dt>
+                            <dd class="text-3xl font-semibold text-slate-900">
+                                {{ host_count if host_count is defined else 'N/A' }} 
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3">
+                <div class="text-sm">
+                    <a href="{{ url_for('host.list_hosts') }}" class="font-medium text-indigo-600 hover:text-indigo-800 transition duration-150 ease-in-out">
+                        Lihat Semua Host &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 bg-red-500 rounded-md p-3 shadow">
+                        <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-slate-500 truncate">
+                                Peringatan Aktif
+                            </dt>
+                            <dd class="text-3xl font-semibold text-slate-900">
+                                {{ active_alerts_count if active_alerts_count is defined else 'N/A' }}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3">
+                <div class="text-sm">
+                    <a href="#" {# url_for('alert.list_alerts') #} class="font-medium text-indigo-600 hover:text-indigo-800 transition duration-150 ease-in-out">
+                        Lihat Peringatan &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 bg-blue-500 rounded-md p-3 shadow">
+                         <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-slate-500 truncate">
+                                Pemindaian Berjalan
+                            </dt>
+                            <dd class="text-3xl font-semibold text-slate-900">
+                                {{ running_scans_count if running_scans_count is defined else 'N/A' }}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-5 py-3">
+                <div class="text-sm">
+                    <a href="#" {# url_for('scan.list_scans') #} class="font-medium text-indigo-600 hover:text-indigo-800 transition duration-150 ease-in-out">
+                        Kelola Pemindaian &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Kesehatan Jaringan & Host Kritis -->
+        <div class="flex flex-col gap-6 h-full">
+            <div class="bg-white p-6 rounded-xl shadow-sm flex flex-col flex-1 min-h-[420px]">
+                <h3 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-3">Kesehatan Jaringan Sekilas</h3>
+                <h4 class="text-md font-medium text-slate-600 mb-2">Distribusi Status Host</h4>
+                <div class="relative h-64 w-full flex-1">
+                    <canvas id="hostStatusDistributionChart"></canvas>
+                    <p id="hostStatusDistributionChartMessage" class="absolute inset-0 flex items-center justify-center text-slate-400 italic text-sm"></p>
+                </div>
+                <h4 class="text-md font-medium text-slate-600 mt-6 mb-2">Host Kritis (Down/Error)</h4>
+                <div id="criticalHostList" class="text-xs space-y-1.5 max-h-60 overflow-y-auto bg-slate-50 p-3 rounded-md border border-slate-200">
+                    <p class="text-slate-400 italic">Memuat daftar host kritis...</p>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm flex flex-col flex-1 min-h-[420px]">
+                <h3 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-3">Rata-rata Latency per Host</h3>
+                <div class="relative h-80 w-full flex-1">
+                    <canvas id="averageLatencyPerHostChart"></canvas>
+                    <p id="averageLatencyPerHostChartMessage" class="absolute inset-0 flex items-center justify-center text-slate-400 italic text-sm"></p>
+                </div>
+                <p class="text-xs text-slate-500 mt-3 italic text-center">
+                    Menampilkan rata-rata latency dari log status 'UP'.
+                </p>
+            </div>
+        </div>
+        <!-- Distribusi Risiko ML & Peta -->
+        <div class="flex flex-col gap-6 h-full">
+            <div class="bg-white p-6 rounded-xl shadow-sm flex flex-col flex-1 min-h-[420px]">
+                <h3 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-3">Distribusi Prediksi Risiko Port (ML)</h3>
+                <div class="relative h-72 w-full flex-1">
+                    <canvas id="mlPortRiskDistributionChart"></canvas>
+                    <p id="mlPortRiskDistributionChartMessage" class="absolute inset-0 flex items-center justify-center text-slate-400 italic text-sm"></p>
+                </div>
+                <p class="text-xs text-slate-500 mt-3 italic text-center">
+                    Menampilkan distribusi prediksi risiko dari model ML untuk semua port terbuka yang terdeteksi.
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm flex flex-col flex-1 min-h-[420px]">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold text-slate-700">Peta Sebaran Host</h3>
+                </div>
+                <div id="host-map" class="w-full rounded-lg shadow-inner border border-slate-200 flex-1" style="height: 300px;">
+                    <div class="flex items-center justify-center h-full">
+                        <p class="text-slate-500 italic animate-pulse">Memuat peta dan data host...</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-3 italic">
+                    Catatan: Lokasi host ditampilkan berdasarkan geolokasi IP publik dan mungkin merupakan perkiraan regional. Host dengan IP privat atau yang geolokasinya tidak dapat ditentukan tidak akan ditampilkan.
+                </p>
+            </div>
+        </div>
+
+        
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow-lg">
+        <h3 class="text-xl font-semibold text-slate-700 mb-4 border-b pb-3">Ringkasan Prediksi Potensi Serangan (ML)</h3>
+        <div class="relative h-80 w-full"> 
+            <canvas id="mlAttackPredictionSummaryChart"></canvas> {# ID untuk chart ini #}
+            <p id="mlAttackPredictionSummaryChartMessage" class="absolute inset-0 flex items-center justify-center text-slate-400 italic text-sm">Memuat data...</p>
+        </div>
+        <p class="text-xs text-slate-500 mt-3 italic text-center">
+            Menampilkan jenis serangan yang paling sering diprediksi oleh model ML untuk semua port terbuka (dengan probabilitas di atas threshold).
+        </p>
+    </div>
+    
+    <!-- Log Tren Status Host -->
+    <div class="bg-white p-6 rounded-xl shadow-sm mt-8">
+        <h3 class="text-xl font-semibold text-slate-700 mb-4">Log Tren Status Host</h3>
+        <div id="hostStatusLogDisplay" 
+             class="h-72 sm:h-80 md:h-96 bg-slate-50 p-3 rounded-lg border border-slate-200 overflow-y-auto text-xs font-mono space-y-1.5">
+            <p class="text-slate-500 italic animate-pulse text-center py-4">Memuat log status host...</p>
+        </div>
+        <p class="text-xs text-slate-500 mt-3 italic">
+            Menampilkan {{ log_limit_display|default(50) }} snapshot status host terbaru (diperbarui secara periodik).
+        </p>
+    </div>
+    
+
+    <div id="dashboard-api-urls"
+     data-status-distribution-url="{{ url_for('host.api_host_status_distribution') }}" {# Contoh, sesuaikan jika API ini ada di host_controller #}
+     data-average-latency-url="{{ url_for('host.api_average_latency_per_host') }}"
+     data-ml-port-risk-distribution-url="{{ url_for('host.api_ml_port_risk_distribution', _external=False) }}"
+     data-ml-attack-prediction-summary-url="{{ url_for('host.api_ml_attack_prediction_summary') }}"
+     data-host-anomaly-scores-url="{{ url_for('host.api_host_anomaly_scores') }}"
+     style="display: none;">
+</div>
+
+    {# ... (Ringkasan Host dengan Port Hover, Aksi Cepat, Placeholder Aktivitas Lainnya) ... #}
+</div>
+
+    </div>
+
+</div>
+</div>
+
+{# Script JavaScript untuk Peta, diletakkan di akhir blok content agar DOM sudah siap #}
+<!-- Pastikan Leaflet CSS dan JS sudah dimuat sebelum script ini -->
+ <script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Check if Leaflet is available
+    if (typeof L === 'undefined') {
+        console.error("Leaflet library is not loaded. Please include Leaflet JS and CSS in your HTML.");
+        const mapContainer = document.getElementById('host-map');
+        if (mapContainer) {
+            mapContainer.innerHTML = '<p class="text-center text-red-600 p-4">Leaflet library is not loaded. Please include Leaflet JS and CSS in your HTML.</p>';
+        }
+        return;
+    }
+
+    var defaultLatitude = -6.9175;  // Default: Bandung, Indonesia
+    var defaultLongitude = 107.6191;
+    var defaultZoom = 6; 
+    var mapContainer = document.getElementById('host-map');
+
+    if (!mapContainer) {
+        console.error("Map element 'host-map' not found.");
+        return;
+    }
+    
+    // Clear loading message if any
+    mapContainer.innerHTML = ''; 
+
+    try {
+        // Create map with error handling
+        var map = L.map('host-map', {
+            center: [defaultLatitude, defaultLongitude],
+            zoom: defaultZoom,
+            zoomControl: true
+        });
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Get the host API URL safely
+        var hostApiUrl;
+        try {
+            // Handle the Flask template variable - replace with direct URL if needed
+             var hostApiUrl = "{{ url_for('host.host_locations_api') }}";
+        } catch (e) {
+            console.warn("url_for function not available, using fallback URL");
+            hostApiUrl = '/api/host-locations';
+        }
+        
+        console.log("Attempting to fetch host location data from:", hostApiUrl);
+
+        // Fetch data with proper error handling
+        fetch(hostApiUrl)
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => { 
+                        throw new Error(`Network response error: ${response.status} ${response.statusText} - ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(hosts => {
+                console.log("Host data received:", hosts);
+                
+                if (!hosts || !Array.isArray(hosts) || hosts.length === 0) {
+                    mapContainer.innerHTML = '<p class="text-center text-slate-500 p-4">No host data available to display on the map. Please add hosts first.</p>';
+                    return;
+                }
+                
+                var bounds = [];
+                var validHostCount = 0;
+                
+                hosts.forEach(function(host) {
+                    if (!host || host.latitude == null || host.longitude == null) {
+                        return; // Skip this host
+                    }
+                    
+                    var lat = parseFloat(host.latitude);
+                    var lon = parseFloat(host.longitude);
+                    
+                    if (isNaN(lat) || isNaN(lon) || 
+                        lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                        console.warn("Invalid coordinates for host:", host);
+                        return; // Skip this host
+                    }
+                    
+                    validHostCount++;
+                    var latLng = [lat, lon];
+                    
+                    var markerColor = 'gray'; 
+                    if (host.status === 'up') markerColor = 'green';
+                    else if (host.status === 'down') markerColor = 'red';
+                    else if (host.status === 'error') markerColor = 'orange';
+                    
+                    var iconHtml = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="' + markerColor + '" class="w-8 h-8 drop-shadow-lg"><path fill-rule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>';
+                    
+                    var customIcon = L.divIcon({
+                        html: iconHtml,
+                        className: 'custom-map-marker', 
+                        iconSize: [32, 32],
+                        iconAnchor: [16, 32],
+                        popupAnchor: [0, -32]
+                    });
+
+                    var marker = L.marker(latLng, {icon: customIcon}).addTo(map);
+                    
+                    marker.bindPopup(
+                        '<div class="text-sm leading-relaxed">' +
+                            '<strong class="text-base block mb-1">' + (host.hostname || 'N/A') + '</strong>' +
+                            '<strong>IP:</strong> ' + (host.ip_address || 'N/A') + '<br>' +
+                            '<strong>Status:</strong> <span style="color:' + markerColor + '; font-weight:bold;">' + 
+                                (host.status ? host.status.toUpperCase() : 'UNKNOWN') + '</span><br>' +
+                            '<strong>OS:</strong> ' + (host.os || 'Unknown') +
+                        '</div>'
+                    );
+                    
+                    bounds.push(latLng);
+                });
+                
+                if (bounds.length > 0) {
+                    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+                } else if (validHostCount === 0 && hosts.length > 0) {
+                    map.remove(); // Clean up the map
+                    mapContainer.innerHTML = '<p class="text-center text-slate-500 p-4">No hosts with valid location data to display on the map.</p>';
+                }
+                
+                // Add legend if there are valid hosts
+                if (validHostCount > 0) {
+                    var legend = L.control({position: 'bottomright'});
+                    legend.onAdd = function() {
+                        var div = L.DomUtil.create('div', 'info legend');
+                        div.style.backgroundColor = 'white';
+                        div.style.padding = '6px';
+                        div.style.borderRadius = '4px';
+                        div.style.boxShadow = '0 0 15px rgba(0,0,0,0.2)';
+                        
+                        div.innerHTML = '<strong>Host Status</strong><br>' +
+                            '<div style="display:flex;align-items:center;margin-top:3px"><span style="display:inline-block;width:12px;height:12px;background-color:green;margin-right:5px"></span> UP</div>' +
+                            '<div style="display:flex;align-items:center"><span style="display:inline-block;width:12px;height:12px;background-color:red;margin-right:5px"></span> DOWN</div>' +
+                            '<div style="display:flex;align-items:center"><span style="display:inline-block;width:12px;height:12px;background-color:orange;margin-right:5px"></span> ERROR</div>' +
+                            '<div style="display:flex;align-items:center"><span style="display:inline-block;width:12px;height:12px;background-color:gray;margin-right:5px"></span> UNKNOWN</div>';
+                        
+                        return div;
+                    };
+                    legend.addTo(map);
+                }
+            })
+            .catch(error => {
+                console.error('Failed to fetch or process host location data:', error);
+                map.remove(); // Clean up the map
+                mapContainer.innerHTML = `<div class="p-4 text-center">
+                    <p class="text-red-600 font-semibold">Failed to load map data.</p>
+                    <p class="text-sm text-slate-600 mt-1">${error.message}. Check console for details.</p>
+                </div>`;
+            });
+    } catch (e) {
+        console.error("Failed to initialize Leaflet map:", e);
+        mapContainer.innerHTML = '<p class="text-center text-red-600 p-4">Failed to initialize map. Make sure Leaflet is loaded correctly and there are no other JavaScript errors.</p>';
+    }
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Deklarasi variabel dengan lebih jelas
+    const chartCanvas = document.getElementById('hostStatusChart');
+    const chartContainer = chartCanvas ? chartCanvas.parentElement : null;
+
+    // Fungsi untuk menampilkan pesan dalam kontainer chart
+    function displayChartMessage(message, type = "info") {
+        if (!chartContainer) {
+            console.warn("Chart container tidak ditemukan, tidak bisa menampilkan pesan:", message);
+            return;
+        }
+        
+        let bgColor = "bg-slate-100";
+        let textColor = "text-slate-700";
+        
+        // Sembunyikan canvas jika ada
+        if (chartCanvas) {
+            chartCanvas.style.display = 'none';
+        }
+
+        // Cek apakah sudah ada pesan, jika ada, update
+        let messageDiv = chartContainer.querySelector('.chart-message');
+        if (!messageDiv) {
+            messageDiv = document.createElement('div');
+            messageDiv.className = 'chart-message flex items-center justify-center h-full';
+            chartContainer.appendChild(messageDiv);
+        }
+        
+        // Set warna berdasarkan tipe pesan
+        if (type === "error") {
+            bgColor = "bg-red-50";
+            textColor = "text-red-700 font-semibold";
+        } else if (type === "warning") {
+            bgColor = "bg-yellow-50";
+            textColor = "text-yellow-700";
+        }
+        
+        messageDiv.innerHTML = `<div class="p-4 text-center ${bgColor} ${textColor} rounded-lg">${message}</div>`;
+    }
+
+    // Validasi keberadaan elemen chart
+    if (!chartCanvas) {
+        console.error("Elemen canvas 'hostStatusChart' tidak ditemukan.");
+        return;
+    }
+    
+    // Validasi Chart.js
+    if (typeof Chart === 'undefined') {
+        console.error("Pustaka Chart.js tidak termuat.");
+        displayChartMessage("Error: Pustaka Chart.js tidak termuat. Periksa konsol.", "error");
+        return;
+    }
+    
+    // Validasi Chart.js time adapter jika digunakan
+    if (Chart.defaults.scales && Chart.defaults.scales.time && typeof Chart._adapters === 'undefined') {
+        console.warn("Adapter waktu Chart.js mungkin tidak termuat, skala waktu mungkin tidak berfungsi.");
+        // Lanjutkan, karena kita masih bisa menggunakan chart tanpa adapter waktu
+    }
+    
+    // Validasi Leaflet hanya jika dibutuhkan
+    if (typeof L === 'undefined' && document.getElementById('host-map')) {
+        console.warn("Pustaka Leaflet.js mungkin belum termuat (info untuk peta, bukan chart).");
+    }
+
+    // Ambil data dari API
+    fetch("{{ url_for('host.host_status_summary_chart_api') }}")
+        .then(response => {
+            if (!response.ok) {
+                return response.text().then(text => {
+                    let errorDetails = text.substring(0, 250); // Batasi panjang
+                    try {
+                        const errJson = JSON.parse(text);
+                        errorDetails = errJson.error || errJson.message || text.substring(0, 250);
+                    } catch (e) { 
+                        // Biarkan errorDetails sebagai teks mentah
+                    }
+                    throw new Error(`Gagal mengambil data chart: ${response.status} ${response.statusText}. ${errorDetails}`);
+                });
+            }
+            return response.json();
+        })
+        .then(data => {
+            // Pastikan canvas terlihat
+            if (chartCanvas) {
+                chartCanvas.style.display = 'block';
+            }
+            
+            // Hapus pesan error/info jika ada
+            const messageDiv = chartContainer ? chartContainer.querySelector('.chart-message') : null;
+            if (messageDiv) {
+                messageDiv.remove();
+            }
+
+            // Validasi data sebelum membuat chart
+            if (!data || !data.labels || !Array.isArray(data.labels) || data.labels.length === 0 || !data.datasets) {
+                console.warn("Data chart tidak valid atau label kosong diterima dari API:", data);
+                displayChartMessage("Tidak ada data tren status host untuk ditampilkan saat ini.", "info");
+                return;
+            }
+
+            // Cek apakah kita perlu menggunakan time scale
+            const useTimeScale = data.labels.length > 0 && 
+                                typeof data.labels[0] === 'string' && 
+                                /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(data.labels[0]);
+            
+            // Inisialisasi Chart
+            try {
+                const chartCtx = chartCanvas.getContext('2d');
+                
+                new Chart(chartCtx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: Array.isArray(data.datasets) ? data.datasets.map(dataset => ({
+                            ...dataset,
+                            pointBackgroundColor: dataset.borderColor || '#3b82f6', // Warna default jika tidak ada
+                            pointRadius: 3,
+                            pointHoverRadius: 6,
+                            borderWidth: 2,
+                            cubicInterpolationMode: 'monotone'
+                        })) : []
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                type: useTimeScale ? 'time' : 'category',
+                                ...(useTimeScale ? {
+                                    time: {
+                                        parser: 'iso',
+                                        tooltipFormat: 'dd MMM yyyy, HH:mm',
+                                        unit: 'hour',
+                                        displayFormats: {
+                                            hour: 'HH:mm',
+                                            day: 'dd MMM'
+                                        }
+                                    }
+                                } : {}),
+                                title: {
+                                    display: true,
+                                    text: 'Waktu Snapshot',
+                                    font: { size: 14 }
+                                },
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    maxRotation: 0,
+                                    autoSkip: true,
+                                    maxTicksLimit: 10
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Jumlah Host',
+                                    font: { size: 14 }
+                                },
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    font: { size: 12 },
+                                    usePointStyle: true,
+                                    boxWidth: 10
+                                }
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                backgroundColor: 'rgba(0,0,0,0.7)',
+                                titleFont: { size: 14 },
+                                bodyFont: { size: 12 },
+                                padding: 10
+                            }
+                        },
+                        interaction: {
+                            mode: 'nearest',
+                            axis: 'x',
+                            intersect: false
+                        },
+                        elements: {
+                            line: {
+                                tension: 0.3
+                            }
+                        }
+                    }
+                });
+            } catch (chartError) {
+                console.error('Error saat membuat chart:', chartError);
+                displayChartMessage(`Error saat membuat chart: ${chartError.message}`, "error");
+            }
+        })
+        .catch(error => {
+            console.error('Error saat mengambil atau merender status chart:', error);
+            displayChartMessage(`Error memuat data chart: ${error.message}`, "error");
+        });
+});
+</script>
+<script>
+// Script untuk Log Tren Status Host
+document.addEventListener('DOMContentLoaded', function () {
+    const hostStatusLogContainer = document.getElementById('hostStatusLogDisplay');
+
+    function displayLogMessage(message, type = "info") {
+        if (!hostStatusLogContainer) return;
+        let textColor = "text-slate-500";
+        if (type === "error") textColor = "text-red-600 font-semibold";
+        hostStatusLogContainer.innerHTML = `<div class="h-full flex items-center justify-center p-4 text-center ${textColor} italic">${message}</div>`;
+    }
+
+    if (hostStatusLogContainer) {
+        // Sesuaikan nama endpoint jika Anda mengubahnya di controller
+        var statusLogApiUrl = "{{ url_for('host.host_status_log_data_api') }}"; 
+        console.log("Mengambil data log status host dari:", statusLogApiUrl);
+
+        fetch(statusLogApiUrl)
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        let errorDetails = text.substring(0, 250);
+                        try { 
+                            // Pastikan errorDetails adalah string
+                            const errJson = JSON.parse(text);
+                            errorDetails = String(errJson.error || errJson.message || text.substring(0, 250));
+                        }
+                        catch (e) { 
+                            errorDetails = String(errorDetails);
+                        }
+                        throw new Error(`Gagal mengambil data log: ${response.status} ${response.statusText}. ${errorDetails}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(logEntries => {
+                hostStatusLogContainer.innerHTML = ''; // Bersihkan pesan loading
+                if (logEntries && Array.isArray(logEntries) && logEntries.length > 0) {
+                    logEntries.forEach(logEntry => {
+                        const p = document.createElement('p');
+                        p.className = 'py-0.5 px-1 border-b border-slate-200 last:border-b-0 hover:bg-slate-100/70'; // Efek hover sederhana
+                        
+                        const date = new Date(logEntry.timestamp);
+                        // Format timestamp yang lebih mudah dibaca, sesuaikan dengan preferensi Anda
+                        const formattedTimestamp = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+                        
+                        let logHtml = `<span class="text-slate-500">[${formattedTimestamp}]</span> - `;
+                        logHtml += `<span class="text-green-600 font-semibold">UP: ${logEntry.up_count}</span>, `;
+                        logHtml += `<span class="text-red-600 font-semibold">DOWN: ${logEntry.down_count}</span>`;
+                        if (logEntry.unknown_count > 0) { // Hanya tampilkan jika ada
+                            logHtml += `, <span class="text-amber-600">UNKNOWN: ${logEntry.unknown_count}</span>`;
+                        }
+                        p.innerHTML = logHtml;
+                        hostStatusLogContainer.appendChild(p);
+                    });
+                } else {
+                    displayLogMessage("Tidak ada data log status host untuk ditampilkan.", "info");
+                }
+            })
+            .catch(error => {
+                console.error('Error saat mengambil atau menampilkan log status host:', error);
+                // Pastikan error.message adalah string
+                displayLogMessage(`Error memuat log: ${String(error.message)}`, "error");
+            });
+    } else {
+        console.warn("Elemen 'hostStatusLogDisplay' tidak ditemukan.");
+    }
+});
+
+</script>
+<script type="text/javascript">
+// Fungsi sanitizeHTML global (jika belum ada di file JS global lain)
+function sanitizeHTML(str) {
+    if (str === null || typeof str === 'undefined') return '';
+    const temp = document.createElement('div');
+    temp.textContent = str;
+    return temp.innerHTML;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    console.log("Super Admin Dashboard JS Loaded - Health Widget Logic Initializing");
+
+    const apiUrlsElement = document.getElementById('dashboard-api-urls');
+    const STATUS_DISTRIBUTION_API_URL = apiUrlsElement ? apiUrlsElement.dataset.statusDistributionUrl : null;
+    const HOST_SUMMARY_API_URL = apiUrlsElement ? apiUrlsElement.dataset.hostSummaryUrl : null;
+    const AVERAGE_LATENCY_API_URL = apiUrlsElement ? apiUrlsElement.dataset.averageLatencyUrl : null;
+    const ML_PORT_RISK_DISTRIBUTION_API_URL = apiUrlsElement ? apiUrlsElement.dataset.mlPortRiskDistributionUrl : null; 
+    const ML_ATTACK_PREDICTION_SUMMARY_API_URL = apiUrlsElement.dataset.mlAttackPredictionSummaryUrl; 
+    const HOST_ANOMALY_SCORES_API_URL = apiUrlsElement.dataset.hostAnomalyScoresUrl;
+    const hostStatusDistCanvas = document.getElementById('hostStatusDistributionChart');
+    const hostStatusDistMessage = document.getElementById('hostStatusDistributionChartMessage');
+    let hostStatusDistChartInstance = null; 
+
+    const criticalHostListDiv = document.getElementById('criticalHostList');
+
+    const avgLatencyCanvas = document.getElementById('averageLatencyPerHostChart');
+    const avgLatencyMessage = document.getElementById('averageLatencyPerHostChartMessage');
+    let avgLatencyChartInstance = null;
+
+
+    const mlPortRiskDistCanvas = document.getElementById('mlPortRiskDistributionChart');
+    const mlPortRiskDistMessage = document.getElementById('mlPortRiskDistributionChartMessage');
+    let mlPortRiskDistChartInstance = null;
+
+    const mlAttackSummaryCanvas = document.getElementById('mlAttackPredictionSummaryChart');
+    const mlAttackSummaryMessage = document.getElementById('mlAttackPredictionSummaryChartMessage');
+    let mlAttackSummaryChartInstance = null;
+
+
+    const hostAnomalyScoresCanvas = document.getElementById('hostAnomalyScoresChart');
+    const hostAnomalyScoresMessage = document.getElementById('hostAnomalyScoresChartMessage');
+    let hostAnomalyScoresChartInstance = null;
+
+    function renderHostStatusDistributionChart() {
+        if (!hostStatusDistCanvas) {
+            console.warn("Elemen canvas 'hostStatusDistributionChart' tidak ditemukan.");
+            if(hostStatusDistMessage) hostStatusDistMessage.textContent = 'Area chart tidak ditemukan.';
+            return;
+        }
+        if (!STATUS_DISTRIBUTION_API_URL) {
+            console.error("URL API untuk distribusi status host tidak ditemukan.");
+            if(hostStatusDistMessage) hostStatusDistMessage.textContent = 'Error: Konfigurasi URL API hilang.';
+            return;
+        }
+        if (typeof Chart === 'undefined') {
+            console.error("Pustaka Chart.js tidak termuat.");
+            if(hostStatusDistMessage) hostStatusDistMessage.textContent = 'Error: Pustaka Chart.js tidak termuat.';
+            return;
+        }
+
+        if(hostStatusDistMessage) hostStatusDistMessage.textContent = 'Memuat data distribusi status...';
+        hostStatusDistCanvas.style.display = 'none'; // Sembunyikan canvas saat loading
+
+        fetch(STATUS_DISTRIBUTION_API_URL)
+            .then(response => {
+                if (!response.ok) {
+                    // Coba parse error dari JSON jika ada
+                    return response.json().then(errData => {
+                        throw new Error(errData.message || errData.error || `Network error: ${response.status}`);
+                    }).catch(() => { // Jika bukan JSON atau error parsing
+                        throw new Error(`Network error: ${response.status} ${response.statusText}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if(hostStatusDistMessage) hostStatusDistMessage.textContent = ''; // Bersihkan pesan loading
+                hostStatusDistCanvas.style.display = 'block'; // Tampilkan canvas
+
+                if (data && data.labels && data.datasets && data.datasets[0] && data.datasets[0].data) {
+                    if (hostStatusDistChartInstance) {
+                        hostStatusDistChartInstance.destroy(); // Hancurkan chart lama jika ada (untuk refresh)
+                    }
+                    const ctx = hostStatusDistCanvas.getContext('2d');
+                    hostStatusDistChartInstance = new Chart(ctx, {
+                        type: 'line', // Ganti ke line chart
+                        data: {
+                            labels: data.labels,
+                            datasets: data.datasets.map(dataset => ({
+                                ...dataset,
+                                fill: false,
+                                tension: 0.3,
+                                pointRadius: 4,
+                                pointHoverRadius: 7,
+                                borderWidth: 2
+                            }))
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    title: { display: true, text: 'Status' },
+                                    grid: { display: false }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    title: { display: true, text: 'Jumlah Host' },
+                                    ticks: { precision: 0 }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    display: data.datasets.length > 1
+                                },
+                                title: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return ` ${context.dataset.label || 'Jumlah'}: ${context.formattedValue}`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    if(hostStatusDistMessage) hostStatusDistMessage.textContent = 'Tidak ada data distribusi status untuk ditampilkan.';
+                    hostStatusDistCanvas.style.display = 'none';
+                    console.log("Data distribusi status tidak valid atau kosong.");
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching host status distribution:', error);
+                if(hostStatusDistMessage) hostStatusDistMessage.textContent = `Gagal memuat chart: ${sanitizeHTML(error.message)}`;
+                hostStatusDistCanvas.style.display = 'none';
+            });
+    }
+    
+    function fetchAndDisplayCriticalHosts() {
+        if (!criticalHostListDiv || !HOST_SUMMARY_API_URL) {
+            console.warn("Elemen untuk daftar host kritis atau URL API summary tidak ditemukan.");
+            if(criticalHostListDiv) criticalHostListDiv.innerHTML = '<p class="text-slate-400 italic">Tidak dapat memuat host kritis (konfigurasi error).</p>';
+            return;
+        }
+        criticalHostListDiv.innerHTML = '<p class="text-slate-400 italic animate-pulse">Memuat host kritis...</p>';
+
+        fetch(HOST_SUMMARY_API_URL) // API yang mengembalikan semua host summary
+            .then(response => response.json())
+            .then(hosts => {
+                criticalHostListDiv.innerHTML = ''; // Bersihkan
+                if (hosts && Array.isArray(hosts)) {
+                    const criticalHosts = hosts.filter(h => h.status === 'down' || h.status === 'error');
+                    if (criticalHosts.length > 0) {
+                        criticalHosts.forEach(host => {
+                            const p = document.createElement('p');
+                            p.className = 'p-1.5 border-b border-slate-100 last:border-b-0 hover:bg-slate-100/70 rounded-sm';
+                            let statusColor = host.status === 'down' ? 'text-red-600' : 'text-amber-600';
+                            // Link ke halaman detail host
+                            const detailUrl = `{{ url_for('host.scan_detail_page', host_id=0) }}`.replace('0', host.host_id);
+                            p.innerHTML = `
+                                <a href="${detailUrl}" class="hover:underline">
+                                    <span class="font-medium text-slate-700">${sanitizeHTML(host.hostname)}</span> 
+                                    <span class="text-xs text-slate-500">(${sanitizeHTML(host.ip_address)})</span>
+                                </a> - 
+                                <span class="font-semibold ${statusColor}">${sanitizeHTML(host.status.toUpperCase())}</span>`;
+                            criticalHostListDiv.appendChild(p);
+                        });
+                    } else {
+                        criticalHostListDiv.innerHTML = '<p class="text-slate-500 italic">Tidak ada host kritis (down/error) saat ini. Semua terpantau baik!</p>';
+                    }
+                } else {
+                     criticalHostListDiv.innerHTML = '<p class="text-slate-500 italic">Tidak ada data host diterima untuk daftar kritis.</p>';
+                }
+            })
+            .catch(error => {
+                console.error("Error fetching critical hosts:", error);
+                criticalHostListDiv.innerHTML = '<p class="text-red-500 italic">Gagal memuat host kritis.</p>';
+            });
+    }
+
+    function renderAverageLatencyPerHostChart() {
+        if (!avgLatencyCanvas || !AVERAGE_LATENCY_API_URL) {
+            if(avgLatencyMessage) avgLatencyMessage.textContent = 'Chart tidak dapat dimuat (konfigurasi error).';
+            console.warn("Elemen canvas atau URL API untuk rata-rata latency tidak ditemukan.");
+            return;
+        }
+        if (typeof Chart === 'undefined') {
+            if(avgLatencyMessage) avgLatencyMessage.textContent = 'Chart tidak dapat dimuat (Chart.js hilang).';
+            console.error("Pustaka Chart.js tidak termuat.");
+            return;
+        }
+
+        if(avgLatencyMessage) avgLatencyMessage.textContent = 'Memuat data rata-rata latency...';
+        avgLatencyCanvas.style.display = 'none'; // Sembunyikan canvas saat loading
+
+        fetch(AVERAGE_LATENCY_API_URL)
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(errData => {
+                        throw new Error(errData.message || errData.error || `Network error: ${response.status}`);
+                    }).catch(() => { // Jika bukan JSON atau error parsing
+                        throw new Error(`Network error: ${response.status} ${response.statusText}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if(avgLatencyMessage) avgLatencyMessage.textContent = ''; // Bersihkan pesan loading
+                avgLatencyCanvas.style.display = 'block'; // Tampilkan canvas
+
+                if (data && data.labels && data.labels.length > 0 && data.datasets && data.datasets[0] && data.datasets[0].data) {
+                    if (avgLatencyChartInstance) {
+                        avgLatencyChartInstance.destroy(); // Hancurkan chart lama jika ada (untuk refresh)
+                    }
+                    const ctx = avgLatencyCanvas.getContext('2d');
+                    // Gunakan line chart
+                    avgLatencyChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.labels, // Hostnames/IPs dari API
+                            datasets: data.datasets.map(dataset => ({
+                                ...dataset,
+                                fill: false,
+                                borderColor: dataset.borderColor || '#3b82f6',
+                                backgroundColor: dataset.backgroundColor || '#3b82f6',
+                                borderWidth: 2,
+                                pointRadius: 4,
+                                pointHoverRadius: 7,
+                                tension: 0.3
+                            }))
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    title: { display: true, text: 'Host' },
+                                    grid: { display: false }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    title: { display: true, text: 'Rata-rata Latency (ms)' },
+                                    ticks: { callback: function(value) { return value + ' ms'; } }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return ` ${context.dataset.label || 'Avg Latency'}: ${context.formattedValue} ms`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    if(avgLatencyMessage) avgLatencyMessage.textContent = 'Tidak ada data rata-rata latency untuk ditampilkan.';
+                    avgLatencyCanvas.style.display = 'none';
+                    console.log("Data rata-rata latency tidak valid atau kosong.");
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching average latency per host:', error);
+                if(avgLatencyMessage) avgLatencyMessage.textContent = `Gagal memuat chart: ${sanitizeHTML(error.message)}`;
+                avgLatencyCanvas.style.display = 'none';
+            });
+    }
+
+    function renderMlPortRiskDistributionChart() {
+        if (!mlPortRiskDistCanvas || !ML_PORT_RISK_DISTRIBUTION_API_URL) {
+            if(mlPortRiskDistMessage) mlPortRiskDistMessage.textContent = 'Chart tidak dapat dimuat (konfigurasi error).';
+            console.warn("Elemen canvas atau URL API untuk distribusi risiko ML tidak ditemukan.");
+            return;
+        }
+        if (typeof Chart === 'undefined') {
+            if(mlPortRiskDistMessage) mlPortRiskDistMessage.textContent = 'Chart tidak dapat dimuat (Chart.js hilang).';
+            console.error("Pustaka Chart.js tidak termuat.");
+            return;
+        }
+
+        if(mlPortRiskDistMessage) mlPortRiskDistMessage.textContent = 'Memuat data distribusi risiko ML...';
+        mlPortRiskDistCanvas.style.display = 'none'; // Sembunyikan canvas saat loading
+
+        fetch(ML_PORT_RISK_DISTRIBUTION_API_URL)
+            .then(response => {
+                if (!response.ok) {
+                    // Coba parse error dari JSON jika ada
+                    return response.json().then(errData => {
+                        throw new Error(errData.message || errData.error || `Network error: ${response.status}`);
+                    }).catch(() => { // Jika bukan JSON atau error parsing
+                        throw new Error(`Network error: ${response.status} ${response.statusText}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if(mlPortRiskDistMessage) mlPortRiskDistMessage.textContent = ''; // Bersihkan pesan loading
+                mlPortRiskDistCanvas.style.display = 'block'; // Tampilkan canvas
+
+                if (data && data.labels && data.labels.length > 0 && data.datasets && data.datasets[0] && data.datasets[0].data) {
+                    if (mlPortRiskDistChartInstance) {
+                        mlPortRiskDistChartInstance.destroy(); // Hancurkan chart lama jika ada (untuk refresh)
+                    }
+                    const ctx = mlPortRiskDistCanvas.getContext('2d');
+                    mlPortRiskDistChartInstance = new Chart(ctx, {
+                        type: 'doughnut', // Atau 'pie' atau 'bar'
+                        data: {
+                            labels: data.labels, // Kategori Risiko dari API
+                            datasets: data.datasets.map(dataset => ({
+                                ...dataset, // Ini sudah berisi label, data, backgroundColor, borderColor dari API
+                            }))
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom', 
+                                    labels: {
+                                        font: { size: 10 },
+                                        boxWidth: 12,
+                                        padding: 15
+                                    }
+                                },
+                                title: {
+                                    display: false, 
+                                    // text: 'Distribusi Prediksi Risiko Port (ML)'
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            let label = context.dataset.label || '';
+                                            if (context.label) {
+                                                label = context.label + ': ';
+                                            }
+                                            if (context.parsed !== null) {
+                                                label += context.parsed;
+                                            }
+                                            return label + ' port';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    if(mlPortRiskDistMessage) mlPortRiskDistMessage.textContent = data.message || 'Tidak ada data prediksi risiko ML untuk ditampilkan.';
+                    mlPortRiskDistCanvas.style.display = 'none';
+                    console.log("Data distribusi risiko ML tidak valid atau kosong.");
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching ML port risk distribution:', error);
+                if(mlPortRiskDistMessage) mlPortRiskDistMessage.textContent = `Gagal memuat chart: ${sanitizeHTML(error.message)}`;
+                mlPortRiskDistCanvas.style.display = 'none';
+            });
+    }
+    function renderMlAttackPredictionSummaryChart() {
+        if (!mlAttackSummaryCanvas) {
+            console.warn("Canvas 'mlAttackPredictionSummaryChart' tidak ditemukan.");
+            if(mlAttackSummaryMessage) mlAttackSummaryMessage.textContent = 'Area chart tidak ditemukan.';
+            return;
+        }
+        if (!ML_ATTACK_PREDICTION_SUMMARY_API_URL) {
+            if(mlAttackSummaryMessage) mlAttackSummaryMessage.textContent = 'Chart tidak dapat dimuat (URL API hilang).';
+            console.error("URL API untuk ringkasan prediksi serangan ML tidak ada.");
+            return;
+        }
+        if (typeof Chart === 'undefined') {
+            if(mlAttackSummaryMessage) mlAttackSummaryMessage.textContent = 'Chart tidak dapat dimuat (Chart.js hilang).';
+            console.error("Pustaka Chart.js tidak termuat.");
+            return;
+        }
+
+        if(mlAttackSummaryMessage) mlAttackSummaryMessage.textContent = 'Memuat data prediksi serangan...';
+        mlAttackSummaryCanvas.style.display = 'none';
+
+        fetch(ML_ATTACK_PREDICTION_SUMMARY_API_URL)
+            .then(response => {
+            if (!response.ok) {
+            return response.json().then(errData => {
+            throw new Error(errData.message || errData.error || `Network error: ${response.status}`);
+            }).catch(() => { 
+            throw new Error(`Network error: ${response.status} ${response.statusText}`);
+            });
+            }
+            return response.json();
+            })
+            .then(data => {
+            if(mlAttackSummaryMessage) mlAttackSummaryMessage.textContent = '';
+            mlAttackSummaryCanvas.style.display = 'block';
+
+            if (
+            data && data.labels && data.labels.length > 0 &&
+            data.datasets && data.datasets[0] && data.datasets[0].data && data.datasets[0].data.length > 0
+            ) {
+            if (mlAttackSummaryChartInstance) {
+            mlAttackSummaryChartInstance.destroy();
+            }
+            const ctx = mlAttackSummaryCanvas.getContext('2d');
+            mlAttackSummaryChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: data.datasets.map(dataset => ({
+                ...dataset,
+                barPercentage: 0.6,
+                categoryPercentage: 0.7,
+                borderRadius: 12,
+                backgroundColor: '#3b82f6', // Single blue color
+                borderColor: '#2563eb',
+                borderWidth: 2,
+                hoverBackgroundColor: '#60a5fa',
+                hoverBorderColor: '#1d4ed8'
+                }))
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                layout: {
+                padding: { left: 10, right: 20, top: 10, bottom: 10 }
+                },
+                scales: {
+                x: {
+                beginAtZero: true,
+                title: {
+                display: true,
+                text: 'Jumlah Prediksi Potensi Serangan',
+                font: { size: 13, weight: 'bold' },
+                color: '#334155'
+                },
+                ticks: {
+                precision: 0,
+                font: { size: 11, family: 'Inter, sans-serif' },
+                color: '#64748b'
+                },
+                grid: {
+                color: '#e5e7eb',
+                borderDash: [2, 2]
+                }
+                },
+                y: {
+                grid: { display: false },
+                ticks: {
+                autoSkip: false,
+                font: { size: 12, family: 'Inter, sans-serif', weight: 'bold' },
+                color: '#334155'
+                }
+                }
+                },
+                plugins: {
+                legend: {
+                display: false
+                },
+                title: {
+                display: true,
+                text: 'Top Prediksi Potensi Serangan (ML)',
+                font: { size: 16, weight: 'bold', family: 'Inter, sans-serif' },
+                color: '#1e293b',
+                padding: { top: 8, bottom: 18 }
+                },
+                tooltip: {
+                enabled: true,
+                backgroundColor: 'rgba(30,41,59,0.95)',
+                titleFont: { size: 13, weight: 'bold', family: 'Inter, sans-serif' },
+                bodyFont: { size: 12, family: 'Inter, sans-serif' },
+                borderColor: '#2563eb',
+                borderWidth: 1,
+                padding: 10,
+                caretSize: 7,
+                cornerRadius: 8,
+                callbacks: {
+                title: function(tooltipItems) {
+                    if (tooltipItems.length > 0) {
+                    return sanitizeHTML(tooltipItems[0].label);
+                    }
+                    return '';
+                },
+                label: function(context) {
+                    const value = context.chart.options.indexAxis === 'y' ? context.parsed.x : context.parsed.y;
+                    let label = `Jumlah: ${value} prediksi`;
+                    if (data.details && Array.isArray(data.details) && 
+                    typeof context.dataIndex !== 'undefined' && 
+                    data.details[context.dataIndex]) {
+                    const detail = data.details[context.dataIndex];
+                    let detailHtml = '';
+                    if (detail && typeof detail === 'object') {
+                        for (const key in detail) {
+                        if (Object.prototype.hasOwnProperty.call(detail, key)) {
+                            detailHtml += `\n${sanitizeHTML(key)}: ${sanitizeHTML(String(detail[key]))}`;
+                        }
+                        }
+                    }
+                    if (detailHtml) {
+                        label += detailHtml;
+                    }
+                    }
+                    return label;
+                }
+                }
+                }
+                },
+                animation: {
+                duration: 900,
+                easing: 'easeOutQuart'
+                },
+                elements: {
+                bar: {
+                    borderSkipped: false
+                }
+                }
+            }
+            });
+            } else {
+            if(mlAttackSummaryMessage) mlAttackSummaryMessage.textContent = data.message || 'Tidak ada data prediksi serangan untuk ditampilkan.';
+            mlAttackSummaryCanvas.style.display = 'none';
+            console.log("Data prediksi serangan ML tidak valid atau kosong.");
+            }
+            })
+            .catch(error => {
+            console.error('Error fetching ML attack prediction summary:', error);
+            if(mlAttackSummaryMessage) mlAttackSummaryMessage.textContent = `Gagal memuat chart: ${sanitizeHTML(error.message)}`;
+            mlAttackSummaryCanvas.style.display = 'none';
+            });
+        }
+
+        function renderHostAnomalyScoresChart() {
+        if (!hostAnomalyScoresCanvas) {
+            console.warn("Canvas 'hostAnomalyScoresChart' tidak ditemukan.");
+            if(hostAnomalyScoresMessage) hostAnomalyScoresMessage.textContent = 'Area chart tidak ditemukan.';
+            return;
+        }
+        if (!HOST_ANOMALY_SCORES_API_URL) {
+            if(hostAnomalyScoresMessage) hostAnomalyScoresMessage.textContent = 'Chart tidak dapat dimuat (URL API hilang).';
+            console.error("URL API untuk skor anomali host tidak ada.");
+            return;
+        }
+        if (typeof Chart === 'undefined') {
+            if(hostAnomalyScoresMessage) hostAnomalyScoresMessage.textContent = 'Chart tidak dapat dimuat (Chart.js hilang).';
+            console.error("Pustaka Chart.js tidak termuat.");
+            return;
+        }
+
+        if(hostAnomalyScoresMessage) hostAnomalyScoresMessage.textContent = 'Memuat data skor anomali...';
+        hostAnomalyScoresCanvas.style.display = 'none'; // Sembunyikan canvas saat loading
+
+        fetch(HOST_ANOMALY_SCORES_API_URL)
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(errData => { 
+                        console.error("Host Anomaly Scores API Error (JSON):", errData);
+                        throw new Error(errData.message || errData.error || `Network error: ${response.status}`);
+                    }).catch(() => { 
+                        console.error("Host Anomaly Scores API Error (Non-JSON):", response.statusText);
+                        throw new Error(`Network error: ${response.status} ${response.statusText}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("Host Anomaly Scores Data Received:", data);
+                if(hostAnomalyScoresMessage) hostAnomalyScoresMessage.textContent = '';
+                hostAnomalyScoresCanvas.style.display = 'block';
+
+                if (data && data.labels && data.labels.length > 0 && data.datasets && data.datasets[0] && data.datasets[0].data && data.datasets[0].data.length > 0) {
+                    if (hostAnomalyScoresChartInstance) {
+                        hostAnomalyScoresChartInstance.destroy();
+                    }
+                    const ctx = hostAnomalyScoresCanvas.getContext('2d');
+                    hostAnomalyScoresChartInstance = new Chart(ctx, {
+                        type: 'bar', 
+                        data: {
+                            labels: data.labels, 
+                            datasets: data.datasets.map(dataset => ({
+                                ...dataset, // API sudah menyediakan label, data, backgroundColor, borderColor
+                                barPercentage: 0.6,
+                                categoryPercentage: 0.7
+                            }))
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            indexAxis: 'y', 
+                            scales: {
+                                x: { 
+                                    beginAtZero: true,
+                                    max: 100, 
+                                    title: { display: true, text: 'Skor Anomali (0-100)', font: { size: 11 } },
+                                    ticks: { precision: 0, font: { size: 10 } }
+                                },
+                                y: { 
+                                    grid: { display: false },
+                                    ticks: { autoSkip: false, font: { size: 10 } } 
+                                }
+                            },
+                            plugins: {
+                                legend: { 
+                                    display: false 
+                                },
+                                title: {
+                                    display: true, 
+                                    text: 'Top Host dengan Perilaku Anomali (NBAD)',
+                                    font: {size: 12},
+                                    padding: {top:5, bottom:10}
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            let label = context.dataset.label || '';
+                                            const value = context.chart.options.indexAxis === 'y' ? context.parsed.x : context.parsed.y;
+                                            label = 'Skor Anomali: '; 
+                                            if (value !== null && !isNaN(value)) {
+                                                label += value.toFixed(0);
+                                            } else { label += 'N/A'; }
+                                            return sanitizeHTML(label);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    if(hostAnomalyScoresMessage) hostAnomalyScoresMessage.textContent = data.message || 'Tidak ada data skor anomali untuk ditampilkan.';
+                    hostAnomalyScoresCanvas.style.display = 'none';
+                    console.log("Data skor anomali host tidak valid atau kosong.");
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching host anomaly scores:', error);
+                if(hostAnomalyScoresMessage) hostAnomalyScoresMessage.textContent = `Gagal memuat chart: ${sanitizeHTML(error.message)}`;
+                hostAnomalyScoresCanvas.style.display = 'none';
+            });
+    }
+
+
+    if (typeof Chart !== 'undefined') { // Pastikan Chart.js sudah dimuat
+        renderHostStatusDistributionChart();
+        fetchAndDisplayCriticalHosts();
+        renderAverageLatencyPerHostChart();
+        renderMlPortRiskDistributionChart();
+        renderMlAttackPredictionSummaryChart();
+        renderHostAnomalyScoresChart();
+    } else {
+        console.error("Pustaka Chart.js tidak termuat. Widget Kesehatan Jaringan tidak dapat dirender sepenuhnya.");
+        if (hostStatusDistMessage) hostStatusDistMessage.textContent = 'Error: Pustaka Chart.js tidak termuat.';
+        if (hostStatusDistCanvas) hostStatusDistCanvas.style.display = 'none';
+        if (criticalHostListDiv) criticalHostListDiv.innerHTML = '<p class="text-red-500 italic">Chart tidak bisa dimuat.</p>';
+    }
+    
+
+});
+</script>
+
+{% endblock %}

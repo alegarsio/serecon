@@ -1,0 +1,11 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Flask-WTF
+Werkzeug
+python-dotenv
+mysql-connector-python
+pythonping
+python-nmap
+requests
+ipaddress
